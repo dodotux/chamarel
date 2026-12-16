@@ -8,11 +8,11 @@
 #           environment (meson option kora) names another directory;
 #   tela/   the Tela release (component tarball): only its folders and file types, recoloured; TELA
 #           in the environment (meson option tela) names another directory;
-#   icons/  our own icons, generated from icons-src/ by brand/tools/theme.py, drawn last;
+#   icons/  our own icons, generated from icons-src/ by tools/theme.py, drawn last;
 #   colours the palette roles "folder" and "folder-paper" the Tela folders are recoloured to
 #           (also generated);
 #   index.theme, links our directory list and the links our icons need.
-# Nothing is fetched here: packages/build.sh fetched and checked both releases.
+# Nothing is fetched here: whoever builds the theme fetched and checked both releases (components).
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -30,7 +30,7 @@ tela=$(CDPATH='' cd -- "${TELA:-$src/tela}" 2>/dev/null && pwd) || die "no Tela 
 [ -d "$kora/places/scalable" ] || die "no Kora release in ${KORA:-$src/kora}"
 [ -d "$tela/src/scalable/places" ] && [ -d "$tela/links/scalable/places" ] || die "no Tela release in ${TELA:-$src/tela}"
 
-# The folder colours, from brand/palette.json through theme.py: lines folder=#RRGGBB (the folder)
+# The folder colours, from palette.json through theme.py: lines folder=#RRGGBB (the folder)
 # and paper=#RRGGBB (its sheet and symbol).
 hex() {
 	case $2 in

@@ -2,8 +2,9 @@
 # Copyright (C) 2026 The Dodotux authors
 # shellcheck shell=sh
 #
-# Package test, run by packages/build.sh after install (as root, in a clean debian:forky container,
-# with adw-gtk3 installed alongside):
+# Test of the installed themes, run as root in a clean debian:forky container, with adw-gtk3 installed
+# alongside and this directory at /pkg (tools/ci-build.sh here; Dodotux runs it on its package after
+# install):
 #   - every theme in themes.list is installed whole: index.theme, GTK 3, GTK 4 and labwc parts;
 #   - GTK 3 and GTK 4 load each theme's CSS, adw-gtk3 under it included, without a parsing error:
 #     GTK skips what it cannot parse in silence, and the theme just looks wrong;
@@ -283,7 +284,7 @@ def selection_bar(selected):
         return tuple(round(v * 255) for v in (c.red, c.green, c.blue)) if found else None
     sel, mark = named("theme_selected_bg_color"), named("chamarel_sel_mark")
     hexes = "".join("%02X%02X%02X," % p for p in px)
-    # How far the bar stands from the selection is theme.py's to check (pairs in brand/palette.json)
+    # How far the bar stands from the selection is theme.py's to check (pairs in palette.json)
     if len(px) < 4 or set(px[:3]) != {mark} or px[3] != sel:
         return f"nobar({hexes}sel:{hx(sel)},mark:{hx(mark)})"
     return "bar"

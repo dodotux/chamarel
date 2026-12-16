@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 The Dodotux authors
 #
-# Tests brand/tools/theme.py on a palette of its own: a copy of the tool runs in a throwaway root
+# Tests tools/theme.py on a palette of its own: a copy of the tool runs in a throwaway root
 # (the tool finds its root from where it lies) with a small palette, one template and its output.
 # Each case breaks one thing and runs `theme.py --check`; it must refuse with the expected message,
 # or pass where the case says so. Cases of a consumer's targets (--targets) add a second template and a
@@ -10,17 +10,17 @@
 # The last case runs the check on this repository's own palette. Expected ratios were worked out
 # apart from the tool (WCAG 2 by hand), coloured where a channel mix-up would show.
 #
-# Usage: brand/tools/test-theme.sh   exit 0 when every case behaves, 1 otherwise, 2 could not test
+# Usage: tools/test-theme.sh   exit 0 when every case behaves, 1 otherwise, 2 could not test
 # Needs python3.
 set -eu
 export LC_ALL=C
-root=$(cd "$(dirname "$0")/../.." && pwd)
+root=$(cd "$(dirname "$0")/.." && pwd)
 command -v python3 >/dev/null || { echo "test-theme: python3 is missing: tested nothing" >&2; exit 2; }
 work=$(mktemp -d "${TMPDIR:-/tmp}/test-theme.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 130' INT TERM HUP
-mkdir -p "$work/brand/tools" "$work/t"
-cp "$root/brand/tools/theme.py" "$work/brand/tools/"
+mkdir -p "$work/tools" "$work/t"
+cp "$root/tools/theme.py" "$work/tools/"
 failures=0
 
 # A clean fixture: every role used, the pair above its threshold, ANSI dark to light, output fresh.
@@ -28,7 +28,7 @@ failures=0
 reset() {
 	args=
 	rm -f "$work/t/b.in" "$work/t/b-light" "$work/t/c.json"
-	cat >"$work/brand/palette.json" <<'EOF'
+	cat >"$work/palette.json" <<'EOF'
 {
   "brand": { "dark": "#101010" },
   "variants": {
@@ -48,7 +48,7 @@ reset() {
 EOF
 	printf '%s\n' '# a template' 'fg @@fg@@ on @@bg@@ tint @@tint@@' \
 		'ansi @@ansi-black@@ @@ansi-bright-black@@ @@ansi-white@@ @@ansi-bright-white@@' >"$work/t/a.in"
-	python3 "$work/brand/tools/theme.py" >/dev/null 2>"$work/err" ||
+	python3 "$work/tools/theme.py" >/dev/null 2>"$work/err" ||
 		{ echo "test-theme: the clean fixture does not build:" >&2; cat "$work/err" >&2; exit 2; }
 }
 
@@ -65,7 +65,7 @@ consumer() {
 # Write mode with the case's arguments, its outcome left to the check that follows.
 write() {
 	# shellcheck disable=SC2086 # args: words without spaces, split on purpose
-	python3 "$work/brand/tools/theme.py" $args >/dev/null 2>&1 || true
+	python3 "$work/tools/theme.py" $args >/dev/null 2>&1 || true
 }
 
 # Change the palette with one python statement on P (the parsed JSON).
@@ -74,7 +74,7 @@ palette() {
 p = sys.argv[1]
 P = json.load(open(p))
 exec(sys.argv[2])
-json.dump(P, open(p, "w"))' "$work/brand/palette.json" "$1"
+json.dump(P, open(p, "w"))' "$work/palette.json" "$1"
 }
 
 fail() {
@@ -85,7 +85,7 @@ fail() {
 # <label> <want: pass|fail> <text the refusal must hold, or "" for a pass>
 check() {
 	# shellcheck disable=SC2086 # args: words without spaces, split on purpose
-	python3 "$work/brand/tools/theme.py" --check $args >"$work/out" 2>&1 && rc=0 || rc=$?
+	python3 "$work/tools/theme.py" --check $args >"$work/out" 2>&1 && rc=0 || rc=$?
 	if [ "$2" = pass ] && [ "$rc" = 0 ]; then
 		echo "PASS $1"
 	elif [ "$2" = fail ] && [ "$rc" = 1 ] && grep -qF -- "$3" "$work/out" && ! grep -q Traceback "$work/out"; then
@@ -98,7 +98,7 @@ check() {
 
 # <label> <line the output must hold, whole>: write mode, then read the output.
 writes() {
-	python3 "$work/brand/tools/theme.py" >"$work/out" 2>&1 && rc=0 || rc=$?
+	python3 "$work/tools/theme.py" >"$work/out" 2>&1 && rc=0 || rc=$?
 	if [ "$rc" = 0 ] && grep -qxF -- "$2" "$work/t/a-light"; then
 		echo "PASS $1"
 	else
@@ -114,7 +114,7 @@ check "the clean fixture passes" pass ""
 palette 'P["variants"]["light"]["fg"]["color"] = "#777777"'
 check "text below 4.5 is refused with its ratio" fail "light: fg on bg = 4.48 < 4.5 (text)"
 palette 'P["variants"]["light"]["fg"]["color"] = "#767676"'
-python3 "$work/brand/tools/theme.py" >/dev/null 2>&1 || true # a new colour: a fresh output, or a refusal for check to show
+python3 "$work/tools/theme.py" >/dev/null 2>&1 || true # a new colour: a fresh output, or a refusal for check to show
 check "text at 4.54 passes (the other side of the line)" pass ""
 palette 'P["variants"]["light"]["fg"]["color"] = "#2E8B57"'
 check "a coloured pair is judged with each channel's weight" fail "light: fg on bg = 4.25 < 4.5 (text)"
@@ -127,11 +127,11 @@ palette 'P["pairs"]["light"].append(["fg", "bg/40 over #204060", "text"])'
 check "a translucent colour is judged over what lies under it" fail "light: fg on bg/40 over #204060 = 3.70 < 4.5 (text)"
 printf '%s\n' 'x @@bg/40@@' >>"$work/t/a.in"
 palette 'P["pairs"]["light"].append(["fg", "bg/40 over bg", "text"])'
-python3 "$work/brand/tools/theme.py" >/dev/null 2>&1 || true
+python3 "$work/tools/theme.py" >/dev/null 2>&1 || true
 check "a translucent colour over a role that reads passes" pass ""
 printf '%s\n' 'x @@bg/4a@@' >>"$work/t/a.in"
 palette 'P["pairs"]["light"].append(["fg", "bg/4a over #ffffff", "text"])'
-python3 "$work/brand/tools/theme.py" >/dev/null 2>&1 || true
+python3 "$work/tools/theme.py" >/dev/null 2>&1 || true
 check "a pair in small letters is read as in capitals" pass ""
 printf '%s\n' 'x @@bg/40@@' >>"$work/t/a.in"
 check "a translucent colour judged by no pair is refused" fail "bg/40 is translucent in light and judged by no pair"
@@ -139,11 +139,11 @@ printf '%s\n' 'x @@bg rgba 0.25@@' >>"$work/t/a.in"
 check "an rgba opacity counts as its nearest /AA" fail "bg/40 is translucent in light and judged by no pair"
 printf '%s\n' 'x @@bg/40@@' >>"$work/t/a.in"
 palette 'P["alpha-decor"] = {"bg/40": "a shadow: nothing is drawn on it"}'
-python3 "$work/brand/tools/theme.py" >/dev/null 2>&1 || true
+python3 "$work/tools/theme.py" >/dev/null 2>&1 || true
 check "a translucent colour listed as decor passes" pass ""
 printf '%s\n' 'x @@bg/4a@@' >>"$work/t/a.in"
 palette 'P["alpha-decor"] = {"bg/4a": "a shadow: nothing is drawn on it"}'
-python3 "$work/brand/tools/theme.py" >/dev/null 2>&1 || true
+python3 "$work/tools/theme.py" >/dev/null 2>&1 || true
 check "a decor key in small letters is read as in capitals" pass ""
 palette 'P["alpha-decor"] = {"bg/40": "a shadow"}'
 check "a decor entry no template draws is refused" fail "alpha-decor: bg/40 is drawn by no template"
@@ -187,7 +187,7 @@ check "a missing template is refused" fail "targets: t/none.in does not exist"
 python3 -c 'import sys
 p = sys.argv[1]
 s = open(p).read()
-open(p, "w").write(s.replace("\"bg\": { \"color\": \"#FFFFFF\" },", 2 * "\"bg\": { \"color\": \"#FFFFFF\" },", 1))' "$work/brand/palette.json"
+open(p, "w").write(s.replace("\"bg\": { \"color\": \"#FFFFFF\" },", 2 * "\"bg\": { \"color\": \"#FFFFFF\" },", 1))' "$work/palette.json"
 check "a key given twice is refused" fail "key 'bg' given twice"
 
 # Form of the palette, checked whole before anything else.
@@ -203,7 +203,7 @@ palette 'P["targets"] = {}'
 check "targets that are not a list are refused" fail "targets: missing or not a list"
 palette 'P["brand"]["dark"] = 16'
 check "a brand colour that is not text is refused" fail "brand/dark: 16 is not #RRGGBB"
-printf '[]\n' >"$work/brand/palette.json"
+printf '[]\n' >"$work/palette.json"
 check "a palette that is not an object is refused" fail "palette: not an object"
 
 # ANSI order.
@@ -223,7 +223,7 @@ for lit in '#a1b2c3' '#abc' '#a1b2c3d4' '#FFFFFFFFFFFF' 'rgb(1,2,3)' 'rgba(1,2,3
 	check "a colour literal $lit in a template is refused" fail "colour literal '${lit%%[(0-9]*}"
 done
 printf '%s\n' 'x #deadline #taskbar' >>"$work/t/a.in"
-python3 "$work/brand/tools/theme.py" >/dev/null 2>&1 || true
+python3 "$work/tools/theme.py" >/dev/null 2>&1 || true
 check "a CSS id that starts with hex letters is not a colour" pass ""
 printf '%s\n' 'x shade (@x, 1.1)' >>"$work/t/a.in"
 check "a GTK function with a space before its bracket is refused" fail "colour literal 'shade ('"
@@ -251,7 +251,7 @@ rm "$work/t/a-light"
 check "a missing output is refused as out of date" fail "t/a-light is out of date"
 rm "$work/t/a-light"
 printf '%s\n' 'x @@nope@@' >>"$work/t/a.in"
-python3 "$work/brand/tools/theme.py" >/dev/null 2>&1 || true
+python3 "$work/tools/theme.py" >/dev/null 2>&1 || true
 if [ -e "$work/t/a-light" ]; then fail "write mode with a refusal writes nothing"; else echo "PASS write mode with a refusal writes nothing"; fi
 reset
 palette 'P["variants"]["light"]["tint"]["color"] = "#a1b2c3"'
@@ -367,7 +367,7 @@ printf '%s\n' 'x @@nope@@' >>"$work/t/b.in"
 check "a consumer template naming an unknown role is refused" fail "t/b.in: unknown role 'nope'"
 consumer
 printf '%s\n' 'edited by hand' >>"$work/t/b-light"
-check "a stale consumer output is refused, and the fix names the targets file" fail "t/b-light is out of date: run python3 brand/tools/theme.py --targets t/c.json"
+check "a stale consumer output is refused, and the fix names the targets file" fail "t/b-light is out of date: run python3 tools/theme.py --targets t/c.json"
 consumer
 rm -f "$work/t/b-light"
 write
@@ -376,17 +376,14 @@ else fail "write mode writes the consumer's outputs too"; fi
 reset
 for bad in '--bogus' '--targets' '--check --check' '--targets t/c.json --targets t/c.json'; do
 	# shellcheck disable=SC2086 # bad: words without spaces, split on purpose
-	python3 "$work/brand/tools/theme.py" $bad >"$work/out" 2>&1 && rc=0 || rc=$?
+	python3 "$work/tools/theme.py" $bad >"$work/out" 2>&1 && rc=0 || rc=$?
 	if [ "$rc" = 2 ] && grep -q '^usage: theme.py' "$work/out"; then echo "PASS arguments '$bad' are a usage error"
 	else fail "arguments '$bad' are a usage error (exit $rc)"; fi
 done
 
-python3 "$root/brand/tools/theme.py" --check --targets brand/theme-targets.json >"$work/out" 2>&1 && rc=0 || rc=$?
-if [ "$rc" = 0 ]; then echo "PASS this repository's palette passes, with its targets"
-else fail "this repository's palette passes, with its targets (exit $rc): $(tail -n 3 "$work/out" | tr '\n' ' ')"; fi
-python3 "$root/brand/tools/theme.py" --check >"$work/out" 2>&1 && rc=0 || rc=$?
-if [ "$rc" = 0 ]; then echo "PASS this repository's palette passes alone, as Chamarel will check it"
-else fail "this repository's palette passes alone, as Chamarel will check it (exit $rc): $(tail -n 3 "$work/out" | tr '\n' ' ')"; fi
+python3 "$root/tools/theme.py" --check >"$work/out" 2>&1 && rc=0 || rc=$?
+if [ "$rc" = 0 ]; then echo "PASS this repository's palette passes"
+else fail "this repository's palette passes (exit $rc): $(tail -n 3 "$work/out" | tr '\n' ' ')"; fi
 
 echo "test-theme: $failures failed"
 [ "$failures" = 0 ]

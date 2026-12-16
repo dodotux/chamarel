@@ -3,7 +3,7 @@
 # Copyright (C) 2026 The Dodotux authors
 #
 # themes.sh OUTDIR : build the Chamarel theme directories listed in themes.list into OUTDIR, from
-# the layers brand/tools/theme.py generated (gtk/apps-*.css, gtk/shell-*.css, labwc/frames-*,
+# the layers tools/theme.py generated (gtk/apps-*.css, gtk/shell-*.css, labwc/frames-*,
 # labwc/shell-*). Run from this package's directory (meson install does); writes only under OUTDIR.
 # The themes are built in a scratch directory and copied into OUTDIR only when every one is whole:
 # a run that fails leaves OUTDIR as it was.

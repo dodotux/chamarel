@@ -2,7 +2,8 @@
 # Copyright (C) 2026 The Dodotux authors
 # shellcheck shell=sh
 #
-# Package test, run by packages/build.sh after install (as root, in a clean debian:forky container):
+# Test of the installed icon theme, run as root in a clean debian:forky container, with this directory
+# at /pkg (tools/ci-build.sh here; Dodotux runs it on its package after install):
 #   - the theme's index.theme lists every icon directory there is, each listed one exists, and every
 #     directory has a Scale=2 twin (fractional scaling clips icons without them);
 #   - no link in the theme dangles, and GTK builds the theme's icon cache without a complaint;
