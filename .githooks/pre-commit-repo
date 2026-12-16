@@ -1,0 +1,47 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 The Dodotux authors
+#
+# Chamarel's own part of the pre-commit hook (docs/checks.md, "The repository's part"). The core's
+# .githooks/pre-commit runs it from a snapshot of the index after its own checks, from the top of the
+# working tree, with DODOTUX_SNAPSHOT naming the snapshot. Exit 0 passed, 1 refused (said why), other
+# could not check. By what the commit changes, on the snapshot of what is being committed, never on the
+# working tree:
+#   - the theme check (tools/theme.py --check, a fraction of a second) for palette.json, theme/, icons/
+#     and the tool: every generated file is what the palette makes of its template, every pair holds;
+#   - the tests of that tool (tools/test-theme.sh, a second) for the tool and its tests.
+# Only these two files of tools/: the rest of it is the check core, whose own tests run in the core.
+set -eu
+export LC_ALL=C
+cd "$(git rev-parse --show-toplevel)"
+snap=${DODOTUX_SNAPSHOT:?pre-commit-repo: DODOTUX_SNAPSHOT is not set: run by .githooks/pre-commit only}
+[ -d "$snap" ] || { echo "pre-commit: no snapshot at $snap: the repository's checks did NOT run" >&2; exit 2; }
+blocked=0
+refuse() { echo "pre-commit: $*" >&2; blocked=1; }
+stop() { echo "pre-commit: $*" >&2; exit 2; }
+
+# Each trigger asks git about its own paths: a rename counts at both ends, any name as it is.
+changes() { ! git diff --cached --quiet --no-renames -- "$@"; }
+theme=
+if changes palette.json theme/ icons/ tools/theme.py tools/test-theme.sh; then theme=1; fi
+[ -n "$theme" ] || exit 0
+# Logs outside the snapshot: nothing written from the index decides where they go.
+logs=$(mktemp -d "${TMPDIR:-/tmp}/pre-commit-logs.XXXXXX") || stop "cannot make a directory for logs: the tests did NOT run"
+trap 'rm -rf "$logs"' EXIT
+trap 'exit 130' INT TERM HUP
+if ! command -v python3 >/dev/null; then
+	refuse "python3 is missing: the theme check did NOT run"
+elif ! python3 "$snap/tools/theme.py" --check >"$logs/theme" 2>&1; then
+	cat "$logs/theme" >&2
+	refuse "the theme check failed (above): fix what it names; an output out of date is regenerated with python3 tools/theme.py and staged"
+fi
+if ! changes tools/theme.py tools/test-theme.sh; then
+	:
+elif [ ! -f "$snap/tools/test-theme.sh" ]; then
+	echo "pre-commit: tools/test-theme.sh is not in this commit: the theme tool tests did NOT run" >&2
+elif ! "$snap/tools/test-theme.sh" >"$logs/theme-tool" 2>&1; then
+	grep -e '^FAIL' -e 'failed$' "$logs/theme-tool" >&2 || tail -n 15 "$logs/theme-tool" >&2
+	refuse "the theme tool tests failed (above): tools/test-theme.sh"
+fi
+
+[ "$blocked" = 0 ]
