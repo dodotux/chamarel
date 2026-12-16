@@ -24,7 +24,8 @@ mkdir -p "$work/bin" "$work/runs" "$work/home"
 cat >"$work/bin/gh" <<'EOF'
 #!/bin/sh
 # gh stand-in: run list from $STUB_RUNS/<workflow>@<branch> (a JSON list, for the commit $STUB_SHA only;
-# <file>.next replaces it after one answer; <file>.fails fails), a release GitHub makes logged.
+# <file>.next replaces it after one answer; <file>.fails fails; each ask a line of <file>.asked), a
+# release GitHub makes logged.
 case "$1 $2" in
 "run list")
 	w= q= b= c= f= R=
@@ -34,6 +35,7 @@ case "$1 $2" in
 	done
 	[ "$R" = dodotux/chamarel ] || { echo "gh stand-in: no runs in '$R'" >&2; exit 1; }
 	file=$STUB_RUNS/$w@$b
+	printf 'asked\n' >>"$file.asked"
 	[ ! -e "$file.fails" ] || { echo "gh stand-in: HTTP 502" >&2; exit 1; }
 	list='[]'
 	if [ -f "$file" ] && [ "$c" = "$STUB_SHA" ]; then
@@ -104,7 +106,7 @@ fresh() {
 }
 # <args...>: the script in the clone, as a maintainer runs it; its output in $out, its exit in $rc.
 release() {
-	out=$(cd "$c" && env HOME="$work/home" PATH="$work/bin:$PATH" GIT_ALLOW_PROTOCOL=file CHAMAREL_POLL=0 \
+	out=$(cd "$c" && env HOME="$work/home" PATH="$work/bin:$PATH" GIT_ALLOW_PROTOCOL=file CHAMAREL_POLL=0 CHAMAREL_WAIT=5 \
 		STUB_RUNS="$work/runs" STUB_SHA="$dev" STUB_LOG="$work/log" STUB_NOTES="$work/notes" \
 		sh tools/release.sh "$@" 2>&1) && rc=0 || rc=$?
 }
@@ -156,6 +158,8 @@ expect "a run of dev still going: refused" 1 "is still in_progress" kept none no
 fresh; runs lint.yml v0.4.0 "$running"; runs lint.yml v0.4.0.next "$green"
 release 0.4.0
 expect "the tag's runs still going, then green: waits, then releases" 0 "the runs of v0.4.0 are green" moved pushed made
+if [ "$(wc -l <"$work/runs/lint.yml@v0.4.0.asked")" -ge 2 ]; then ok "a run of the tag still going is asked about again"
+else bad "a run of the tag still going is asked about again: asked $(wc -l <"$work/runs/lint.yml@v0.4.0.asked") times"; fi
 fresh; runs build.yml v0.4.0 "$failed"; release 0.4.0
 expect "a failed run of the tag: stops, the tag stays, main and the release wait" 1 "v0.4.0 stays published" kept pushed none
 fresh; runs build.yml v0.4.0 "$running"
