@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 The Dodotux authors
+#
+# The checks of the pre-commit hook, for the whole tree. The core's job (.github/workflows/checks.yml,
+# the same in every Dodotux repository: shellcheck, the text rules, a secret scan of the history, the
+# pin of the core judged by its source, the tests of the hooks and of the core's tools) runs as part of
+# this workflow; Chamarel's own steps follow: the theme check and the tests of the theme tool and of
+# the release script. A release tag runs it too: tools/release.sh publishes a tag only once it is green.
+name: lint
+
+on:
+  push:
+    branches: [main, dev]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# No concurrency group: a run is never cancelled by a later push or a manual start, so a release never
+# waits for a run that will not come.
+
+jobs:
+  core:
+    uses: ./.github/workflows/checks.yml
+    secrets: inherit
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The theme check
+        run: python3 tools/theme.py --check
+      - name: Tests of the theme tool
+        run: tools/test-theme.sh
+      - name: Tests of the release script
+        run: tools/test-release.sh
