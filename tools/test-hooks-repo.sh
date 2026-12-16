@@ -54,3 +54,20 @@ put tools/theme-fail "x"
 commit "palette.json staged, not the tool: its tests do not run" pass "chore: a palette change"
 git rm -q --ignore-unmatch tools/theme-fail
 git commit -q --no-verify --allow-empty -m "chore: the theme tool tests pass again"
+# A stand-in for the release script's tests that fails when tools/release-fail is in the snapshot.
+# shellcheck disable=SC2016 # the stand-in is text; $0 must stay literal
+put tools/test-release.sh '#!/bin/sh
+# Test stand-in for the release script tests: fails when tools/release-fail is next to it.
+[ ! -e "$(dirname "$0")/release-fail" ]'
+chmod +x tools/test-release.sh && git add tools/test-release.sh
+git commit -q --no-verify --allow-empty -m "chore: a stand-in for the release script tests"
+put tools/release-fail "x"
+put tools/release.sh "#!/bin/sh
+# a release"
+commit "the release script staged, its tests fail: refused" fail "chore: change the release script"
+put tools/release.sh "#!/bin/sh
+# a release"
+commit "the release script staged, its tests pass: goes through" pass "chore: a release script"
+put tools/release-fail "x"
+put palette.json '{"n": 4}'
+commit "the theme staged, not the release script: its tests do not run" pass "chore: another palette"
