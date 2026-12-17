@@ -37,8 +37,9 @@ meson install -C build --destdir "$PWD/out"
 Nothing is fetched or built in the build directory: each part installs straight from the source. The
 GTK themes need adw-gtk3 installed.
 
-A release is a tag `v<version>`; its archive on GitHub is what a distribution builds from, and its
-release notes give the archive's sha256.
+A release is a tag `v<version>`. Its GitHub release carries the archive of the tag as a file,
+`chamarel-<version>.tar.gz`: that is what a distribution builds from, and the release notes give its
+sha256.
 
 ## The palette
 

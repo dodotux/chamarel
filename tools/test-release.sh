@@ -3,15 +3,16 @@
 # Copyright (C) 2026 The Dodotux authors
 #
 # Tests tools/release.sh without GitHub and without the network: a throwaway clone whose origin is a
-# local bare repository, a gh stand-in that answers about runs from files (through jq, as gh's -q does)
-# and logs the releases it is asked for, a curl stand-in that writes a known archive. HOME is empty.
+# local bare repository, a gh stand-in that answers about runs and releases from files (through jq, as
+# gh's -q does) and logs the releases it is asked for, a curl stand-in that hands over a real archive of
+# a commit, as GitHub makes them. HOME is empty.
 #
 # Usage: tools/test-release.sh       exit 0 when every case behaves, 1 otherwise, 2 could not test
-# Needs git, jq.
+# Needs git, jq, gzip.
 set -eu
 export LC_ALL=C
 root=$(cd "$(dirname "$0")/.." && pwd)
-for t in git jq; do command -v "$t" >/dev/null || { echo "test-release: $t is missing: tested nothing" >&2; exit 2; }; done
+for t in git jq gzip; do command -v "$t" >/dev/null || { echo "test-release: $t is missing: tested nothing" >&2; exit 2; }; done
 work=$(mktemp -d "${TMPDIR:-/tmp}/test-release.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 failures=0
@@ -23,22 +24,36 @@ unset CHAMAREL_REPO CHAMAREL_REMOTE CHAMAREL_POLL CHAMAREL_WAIT
 mkdir -p "$work/bin" "$work/runs" "$work/home"
 cat >"$work/bin/gh" <<'EOF'
 #!/bin/sh
-# gh stand-in: run list from $STUB_RUNS/<workflow>@<branch> (a JSON list, for the commit $STUB_SHA only;
-# <file>.next replaces it after one answer; <file>.fails fails; each ask a line of <file>.asked), a
-# release GitHub makes logged.
+# gh stand-in. run list: from $STUB_RUNS/<workflow>@<branch> (a JSON list, for the commit $STUB_SHA only;
+# a branch with no file is refused, so a wrong --branch shows; <file>.next replaces it after one answer;
+# <file>.fails fails, every time when empty, else as many times as the number in it; each ask a line of
+# <file>.asked). release view: from $STUB_RELEASE, "release not found" when it is empty. release create:
+# logged, its notes and its file kept.
 case "$1 $2" in
-"run list")
+"run list" | "release view")
 	w= q= b= c= f= R=
+	what="$1 $2"
 	while [ $# -gt 0 ]; do
 		case $1 in --workflow) w=$2 ;; -q) q=$2 ;; --branch) b=$2 ;; --commit) c=$2 ;; --json) f=$2 ;; -R) R=$2 ;; esac
 		shift
 	done
-	[ "$R" = dodotux/chamarel ] || { echo "gh stand-in: no runs in '$R'" >&2; exit 1; }
+	[ "$R" = dodotux/chamarel ] || { echo "gh stand-in: nothing in '$R'" >&2; exit 1; }
+	if [ "$what" = "release view" ]; then
+		[ -n "${STUB_RELEASE:-}" ] || { echo "release not found" >&2; exit 1; }
+		printf '%s\n' "$STUB_RELEASE" | jq -r "$q"
+		exit
+	fi
 	file=$STUB_RUNS/$w@$b
 	printf 'asked\n' >>"$file.asked"
-	[ ! -e "$file.fails" ] || { echo "gh stand-in: HTTP 502" >&2; exit 1; }
+	[ -f "$file" ] || { echo "gh stand-in: no runs known of the branch '$b'" >&2; exit 1; }
+	if [ -e "$file.fails" ]; then
+		n=$(cat "$file.fails")
+		[ -n "$n" ] || { echo "gh stand-in: HTTP 502" >&2; exit 1; }
+		if [ "$n" -gt 0 ]; then echo $((n - 1)) >"$file.fails"; echo "gh stand-in: HTTP 502" >&2; exit 1; fi
+		rm -f "$file.fails"
+	fi
 	list='[]'
-	if [ -f "$file" ] && [ "$c" = "$STUB_SHA" ]; then
+	if [ "$c" = "$STUB_SHA" ]; then
 		list=$(cat "$file")
 		[ ! -f "$file.next" ] || mv "$file.next" "$file"
 	fi
@@ -48,17 +63,21 @@ case "$1 $2" in
 	[ -z "${STUB_RELEASE_FAILS:-}" ] || { echo "gh stand-in: HTTP 422" >&2; exit 1; }
 	printf '%s\n' "$*" >>"$STUB_LOG"
 	prev=
-	for a in "$@"; do [ "$prev" != --notes-file ] || cp "$a" "$STUB_NOTES"; prev=$a; done ;;
+	for a in "$@"; do
+		[ "$prev" != --notes-file ] || cp "$a" "$STUB_NOTES"
+		case $a in */chamarel-*.tar.gz) cp "$a" "$STUB_ASSET" ;; esac
+		prev=$a
+	done ;;
 *) echo "gh stand-in: $*" >&2; exit 1 ;;
 esac
 EOF
 cat >"$work/bin/curl" <<'EOF'
 #!/bin/sh
-# curl stand-in: writes "archive of <url>" to the file -o names.
-o= url=
-while [ $# -gt 0 ]; do case $1 in -o) o=$2; shift ;; https://*) url=$1 ;; esac; shift; done
+# curl stand-in: copies $STUB_ARCHIVE to the file -o names.
+o=
+while [ $# -gt 0 ]; do case $1 in -o) o=$2; shift ;; esac; shift; done
 [ -z "${STUB_CURL_FAILS:-}" ] || { echo "curl: (22) The requested URL returned error: 404" >&2; exit 22; }
-printf 'archive of %s\n' "$url" >"$o"
+cp "$STUB_ARCHIVE" "$o"
 EOF
 chmod +x "$work/bin/gh" "$work/bin/curl"
 
@@ -79,23 +98,32 @@ printf "project('chamarel',\n  version: '0.4.0',\n)\n" >"$c/meson.build"
 git -C "$c" commit -q -a -m "chore: 0.4.0"
 dev=$(git -C "$c" rev-parse HEAD)
 git -C "$c" checkout -q -b side "$older"
-printf 'x\n' >"$c/side" && git -C "$c" add side && git -C "$c" commit -q -m "chore: a side commit"
+printf "project('chamarel',\n  version: '0.4.0',\n)\n" >"$c/meson.build"
+git -C "$c" commit -q -a -m "chore: 0.4.0 on a side branch"
 side=$(git -C "$c" rev-parse HEAD)
 git -C "$c" checkout -q -
 git -C "$c" remote add origin "$work/remote.git"
 git -C "$c" push -q origin "$dev:refs/heads/dev" "$side:refs/heads/side"
-archive_sum=$(printf 'archive of https://github.com/dodotux/chamarel/archive/refs/tags/v0.4.0.tar.gz\n' |
-	{ if command -v sha256sum >/dev/null; then sha256sum; else shasum -a 256; fi; } | cut -d' ' -f1)
+# The archives GitHub would make: of the commit released, and of another one.
+git -C "$c" archive --format=tar.gz --prefix=chamarel-0.4.0/ "$dev" >"$work/archive-dev.tar.gz"
+git -C "$c" archive --format=tar.gz --prefix=chamarel-0.4.0/ "$older" >"$work/archive-older.tar.gz"
+sum256() { if command -v sha256sum >/dev/null; then sha256sum <"$1"; else shasum -a 256 <"$1"; fi | cut -d' ' -f1; }
+archive_sum=$(sum256 "$work/archive-dev.tar.gz")
+download=https://github.com/dodotux/chamarel/releases/download/v0.4.0/chamarel-0.4.0.tar.gz
 
 green='[{"databaseId":3,"event":"push","status":"completed","conclusion":"success"}]'
 failed='[{"databaseId":7,"event":"push","status":"completed","conclusion":"failure"}]'
+cancelled='[{"databaseId":6,"event":"push","status":"completed","conclusion":"cancelled"}]'
 running='[{"databaseId":8,"event":"push","status":"in_progress","conclusion":""}]'
 manual='[{"databaseId":9,"event":"workflow_dispatch","status":"completed","conclusion":"success"}]'
+whole='{"isDraft":false,"assets":[{"name":"chamarel-0.4.0.tar.gz"}]}'
+draft='{"isDraft":true,"assets":[]}'
 # <workflow> <branch> <runs>
 runs() { printf '%s\n' "$3" >"$work/runs/$1@$2"; }
-# Every case starts here: dev green, the tag's runs green, main at the older commit, no tag anywhere.
+# Every case starts here: dev green, the tag's runs green, main at the older commit, no tag anywhere,
+# no release, GitHub's archive of the commit released.
 fresh() {
-	rm -f "$work/runs/"* "$work/log" "$work/notes"
+	rm -f "$work/runs/"* "$work/log" "$work/notes" "$work/asset"
 	runs lint.yml dev "$green"; runs build.yml dev "$green"
 	runs lint.yml v0.4.0 "$green"; runs build.yml v0.4.0 "$green"
 	git -C "$work/remote.git" update-ref refs/heads/main "$older"
@@ -103,17 +131,24 @@ fresh() {
 	git -C "$c" tag -d v0.4.0 >/dev/null 2>&1 || true
 	rm -f "$work/remote.git/hooks/pre-receive"
 	unset STUB_RELEASE_FAILS STUB_CURL_FAILS
+	archive=$work/archive-dev.tar.gz poll=0 wait=5 had=
 }
 # <args...>: the script in the clone, as a maintainer runs it; its output in $out, its exit in $rc.
 release() {
-	out=$(cd "$c" && env HOME="$work/home" PATH="$work/bin:$PATH" GIT_ALLOW_PROTOCOL=file CHAMAREL_POLL=0 CHAMAREL_WAIT=5 \
-		STUB_RUNS="$work/runs" STUB_SHA="$dev" STUB_LOG="$work/log" STUB_NOTES="$work/notes" \
-		sh tools/release.sh "$@" 2>&1) && rc=0 || rc=$?
+	out=$(cd "$c" && env HOME="$work/home" PATH="$work/bin:$PATH" GIT_ALLOW_PROTOCOL=file CHAMAREL_POLL="$poll" \
+		CHAMAREL_WAIT="$wait" STUB_RUNS="$work/runs" STUB_SHA="$dev" STUB_LOG="$work/log" STUB_NOTES="$work/notes" \
+		STUB_ASSET="$work/asset" STUB_ARCHIVE="$archive" STUB_RELEASE="$had" sh tools/release.sh "$@" 2>&1) && rc=0 || rc=$?
 }
 remote_main() { git -C "$work/remote.git" rev-parse -q --verify refs/heads/main || echo none; }
 remote_tag() { git -C "$work/remote.git" rev-parse -q --verify refs/tags/v0.4.0 || echo none; }
 released() { grep -q '^release create v0.4.0 ' "$work/log" 2>/dev/null; }
 said() { printf '%s\n' "$out" | grep -qF -- "$1"; }
+asked() { wc -l <"$work/runs/$1.asked" | tr -d ' '; }
+# The tag as an earlier run left it: annotated, of dev, pushed (or kept in the clone only with "local").
+tagged() {
+	git -C "$c" tag -a v0.4.0 -m "Chamarel 0.4.0" "$dev"
+	[ "${1:-}" = local ] || { git -C "$c" push -q origin refs/tags/v0.4.0 && git -C "$c" tag -d v0.4.0 >/dev/null; }
+}
 # <label> <want exit> <text said> <main: moved|kept> <tag: pushed|none> <release: made|none>
 expect() {
 	why=
@@ -130,11 +165,12 @@ expect() {
 
 fresh; release 0.4.0
 expect "a green dev is released: the tag, main, the release" 0 "sha256 $archive_sum" moved pushed made
-if grep -qx -- "release create v0.4.0 -R dodotux/chamarel --verify-tag --latest --title Chamarel 0.4.0 --notes-file $(sed -n 's/.*--notes-file //p' "$work/log" | head -n 1)" "$work/log" &&
-	grep -qF "https://github.com/dodotux/chamarel/archive/refs/tags/v0.4.0.tar.gz" "$work/notes" &&
-	grep -qF "sha256 $archive_sum" "$work/notes"; then
-	ok "the release is the tag's, marked latest, its notes name the archive and its sha256"
-else bad "the release is the tag's, marked latest, its notes name the archive and its sha256: $(tr '\n' ' ' <"$work/log")"; fi
+if grep -qx -- "release create v0.4.0 $(sed -n 's/^release create v0.4.0 \([^ ]*\) .*/\1/p' "$work/log") -R dodotux/chamarel --verify-tag --latest --title Chamarel 0.4.0 --notes-file $(sed -n 's/.*--notes-file //p' "$work/log" | head -n 1)" "$work/log" &&
+	grep -q '^release create v0.4.0 [^ ]*/chamarel-0\.4\.0\.tar\.gz ' "$work/log" &&
+	[ "$(sum256 "$work/asset")" = "$archive_sum" ] &&
+	grep -qF "$download" "$work/notes" && grep -qF "sha256 $archive_sum" "$work/notes" && grep -qF "$dev" "$work/notes"; then
+	ok "the release is the tag's, marked latest, carries the archive as a file; its notes name that file, its sha256 and the commit"
+else bad "the release is the tag's, marked latest, carries the archive as a file; its notes name that file, its sha256 and the commit: $(tr '\n' ' ' <"$work/log")"; fi
 fresh; git -C "$work/remote.git" update-ref -d refs/heads/main; release 0.4.0
 if [ "$rc" = 0 ] && [ "$(remote_main)" = "$dev" ]; then ok "a first release makes main"
 else bad "a first release makes main (exit $rc): $(printf '%s' "$out" | tail -n 1)"; fi
@@ -143,32 +179,41 @@ fresh; release 0.5.0
 expect "a version meson.build does not say: refused, nothing published" 1 "says version '0.4.0', not 0.5.0" kept none none
 fresh; release 0.4
 expect "a version that is not three numbers: could not" 2 "three numbers" kept none none
-fresh; git -C "$work/remote.git" update-ref refs/tags/v0.4.0 "$older"; release 0.4.0
-expect "a tag of that name on the remote: refused" 1 "has the tag v0.4.0 already" kept skip none
+fresh; git -C "$work/remote.git" update-ref refs/tags/v0.4.0 "$dev"; release 0.4.0
+expect "a light tag of that name on the remote: refused" 1 "has a light tag v0.4.0" kept skip none
+fresh; git -C "$c" tag -a v0.4.0 -m "Chamarel 0.4.0" "$side" && git -C "$c" push -q origin refs/tags/v0.4.0 && git -C "$c" tag -d v0.4.0 >/dev/null
+release 0.4.0
+expect "a tag of that name on the remote, on a commit dev does not hold: refused" 1 "on a commit dev does not hold" kept skip none
 fresh; git -C "$c" tag v0.4.0 "$older"; release 0.4.0
-expect "a tag of that name in this clone: refused" 1 "this clone has a tag v0.4.0 already" kept none none
+expect "another tag of that name in this clone: refused" 1 "this clone has a tag v0.4.0 already" kept none none
 fresh; git -C "$work/remote.git" update-ref refs/heads/main "$side"; release 0.4.0
 expect "a main dev does not hold: refused" 1 "is not behind dev" skip none none
 fresh; runs lint.yml dev "$failed"; release 0.4.0
-expect "a failed lint run of dev: refused, nothing published" 1 "the lint.yml run 7" kept none none
+expect "a failed lint run of dev: refused, nothing published" 1 "the lint.yml run 7 of" kept none none
+if said "is failure: a release"; then ok "a failed run is named by its conclusion"; else bad "a failed run is named by its conclusion: $out"; fi
 fresh; runs build.yml dev "$manual"; release 0.4.0
-expect "a build of dev only by hand, none from the push: refused" 1 "no build.yml run" kept none none
+expect "a build of dev only by hand, none from the push: refused, says GitHub may be late" 1 "may show a push's run only after a few minutes" kept none none
 fresh; runs build.yml dev "$running"; release 0.4.0
 expect "a run of dev still going: refused" 1 "is still in_progress" kept none none
-fresh; runs lint.yml v0.4.0 "$running"; runs lint.yml v0.4.0.next "$green"
-release 0.4.0
-expect "the tag's runs still going, then green: waits, then releases" 0 "the runs of v0.4.0 are green" moved pushed made
-if [ "$(wc -l <"$work/runs/lint.yml@v0.4.0.asked")" -ge 2 ]; then ok "a run of the tag still going is asked about again"
-else bad "a run of the tag still going is asked about again: asked $(wc -l <"$work/runs/lint.yml@v0.4.0.asked") times"; fi
-fresh; runs build.yml v0.4.0 "$failed"; release 0.4.0
-expect "a failed run of the tag: stops, the tag stays, main and the release wait" 1 "v0.4.0 stays published" kept pushed none
-fresh; runs build.yml v0.4.0 "$running"
-out=$(cd "$c" && env HOME="$work/home" PATH="$work/bin:$PATH" GIT_ALLOW_PROTOCOL=file CHAMAREL_POLL=1 CHAMAREL_WAIT=2 \
-	STUB_RUNS="$work/runs" STUB_SHA="$dev" STUB_LOG="$work/log" STUB_NOTES="$work/notes" \
-	sh tools/release.sh 0.4.0 2>&1) && rc=0 || rc=$?
-expect "the tag's runs never end: stops after the wait, says how to finish" 1 "did not end in 2 s" kept pushed none
 fresh; : >"$work/runs/lint.yml@dev.fails"; release 0.4.0
-expect "GitHub cannot answer about the runs: could not, nothing published" 2 "cannot read the lint.yml runs" kept none none
+expect "GitHub cannot answer about the runs of dev: could not, nothing published" 2 "cannot read the lint.yml runs" kept none none
+
+fresh; runs lint.yml v0.4.0 "$running"; runs lint.yml v0.4.0.next "$green"; release 0.4.0
+expect "the tag's runs still going, then green: waits, then releases" 0 "the runs of v0.4.0 are green" moved pushed made
+if [ "$(asked lint.yml@v0.4.0)" -ge 2 ]; then ok "a run of the tag still going is asked about again"
+else bad "a run of the tag still going is asked about again: asked $(asked lint.yml@v0.4.0) times"; fi
+fresh; runs lint.yml v0.4.0 '[]'; runs lint.yml v0.4.0.next "$green"; release 0.4.0
+expect "the tag's runs not shown yet, then green: waits, then releases" 0 "the runs of v0.4.0 are green" moved pushed made
+fresh; echo 1 >"$work/runs/build.yml@v0.4.0.fails"; release 0.4.0
+expect "GitHub does not answer once while the tag's runs are waited for: asks again, releases" 0 "is released" moved pushed made
+fresh; : >"$work/runs/build.yml@v0.4.0.fails"; poll=1 wait=2; release 0.4.0
+expect "GitHub does not answer until the deadline: stops, the tag published, says to run again" 3 "run tools/release.sh 0.4.0 again to go on waiting" kept pushed none
+fresh; runs build.yml v0.4.0 "$failed"; release 0.4.0
+expect "a failed run of the tag: stops, the tag stays, the version spent" 3 "this version is spent" kept pushed none
+fresh; runs lint.yml v0.4.0 "$cancelled"; release 0.4.0
+expect "a cancelled run of the tag: stops as a failed one" 3 "is cancelled: main and the release wait" kept pushed none
+fresh; runs build.yml v0.4.0 "$running"; poll=1 wait=2; release 0.4.0
+expect "the tag's runs never end: stops after the wait, says to run again" 3 "did not end in 2 s" kept pushed none
 fresh
 # shellcheck disable=SC2016 # the hook is text; $ref is the hook's own
 printf '#!/bin/sh\nwhile read -r _ _ ref; do case $ref in refs/tags/*) echo "no tags" >&2; exit 1 ;; esac; done\n' \
@@ -177,10 +222,41 @@ release 0.4.0
 if [ "$rc" = 1 ] && said "nothing was published" && [ "$(remote_tag)" = none ] &&
 	! git -C "$c" rev-parse -q --verify refs/tags/v0.4.0 >/dev/null; then ok "a tag push refused: nothing published, the local tag gone"
 else bad "a tag push refused: nothing published, the local tag gone (exit $rc): $(printf '%s' "$out" | tail -n 1)"; fi
+fresh
+# shellcheck disable=SC2016 # the hook is text; $ref is the hook's own
+printf '#!/bin/sh\nwhile read -r _ _ ref; do case $ref in refs/heads/main) echo "main moved" >&2; exit 1 ;; esac; done\n' \
+	>"$work/remote.git/hooks/pre-receive" && chmod +x "$work/remote.git/hooks/pre-receive"
+release 0.4.0
+expect "main cannot move: stops, the tag published, says to run again" 3 "main could not move" kept pushed none
+
+fresh; tagged; was=$(remote_tag); runs lint.yml dev "$failed"; release 0.4.0
+expect "the tag published by an earlier run: goes on from it, main, the release" 0 "going on from it" moved pushed made
+if [ "$(remote_tag)" = "$was" ]; then ok "going on from a published tag makes no other tag"; else bad "going on from a published tag makes no other tag"; fi
+fresh; tagged local; release 0.4.0
+expect "the tag an earlier run made and did not push: pushed, released" 0 "is released" moved pushed made
+fresh; tagged; git -C "$c" tag -a v0.4.0 -m "another" "$dev"; release 0.4.0
+expect "a tag in this clone that is not the one on the remote: refused" 1 "is not the one on origin" kept pushed none
+fresh; tagged; git -C "$work/remote.git" update-ref refs/heads/main "$dev"; had=$whole; release 0.4.0
+expect "released already, whole: says so, makes nothing" 0 "released already" moved pushed none
+fresh; had=$draft; release 0.4.0
+expect "a release of the tag that is not whole: stops, says to remove it and run again" 3 "gh release delete v0.4.0" moved pushed none
+fresh; archive=$work/archive-older.tar.gz; release 0.4.0
+expect "an archive GitHub made of another commit: no release" 3 "not $dev" moved pushed none
 fresh; export STUB_CURL_FAILS=1; release 0.4.0
-expect "the archive cannot be fetched: no release, says how to finish" 1 "finish by hand: gh release create v0.4.0" moved pushed none
+expect "the archive cannot be fetched: no release, says to run again" 3 "run tools/release.sh 0.4.0 again to finish" moved pushed none
 fresh; export STUB_RELEASE_FAILS=1; release 0.4.0
-expect "GitHub refuses the release: says how to finish" 1 "GitHub refused the release" moved pushed none
+expect "GitHub refuses the release: says to run again" 3 "GitHub refused the release" moved pushed none
+fresh; runs build.yml v0.4.0 "$running"
+(cd "$c" && exec env HOME="$work/home" PATH="$work/bin:$PATH" GIT_ALLOW_PROTOCOL=file CHAMAREL_POLL=1 CHAMAREL_WAIT=60 \
+	STUB_RUNS="$work/runs" STUB_SHA="$dev" STUB_LOG="$work/log" STUB_NOTES="$work/notes" STUB_ASSET="$work/asset" \
+	STUB_ARCHIVE="$archive" sh tools/release.sh 0.4.0) >"$work/stopped" 2>&1 &
+pid=$!
+i=0
+while [ ! -s "$work/runs/build.yml@v0.4.0.asked" ] && [ "$i" -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
+kill -TERM "$pid" 2>/dev/null || true
+wait "$pid" && rc=0 || rc=$?
+out=$(cat "$work/stopped")
+expect "stopped while the tag's runs are waited for: says the tag is published" 130 "v0.4.0 is published; run tools/release.sh 0.4.0 again to finish" kept pushed none
 fresh
 
 echo "== $failures failed"

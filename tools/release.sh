@@ -6,38 +6,48 @@
 # lint.yml and build.yml runs from the push are green and meson.build says the version, gets the
 # annotated tag v<version>. The tag is pushed (the pre-push hook checks its text first), and CI runs
 # both workflows on it again: only when those are green does main move to the commit (fast-forward,
-# never forced) and GitHub get a release of the tag, marked latest. Its notes name the archive of the
-# tag and its sha256: what a distribution builds from. Nothing here writes CI's results or builds.
+# never forced) and GitHub get a release of the tag, marked latest. The release carries the archive of
+# the tag as a file, chamarel-<version>.tar.gz, once the archive is seen to hold that commit; its notes
+# give the file's address and sha256: what a distribution builds from. Nothing here writes CI's
+# results or builds.
 #
 # What it refuses, before anything is published: a version meson.build at dev does not say; a tag of
-# that name here or on the remote; a main that dev does not hold; a dev whose runs are not all green.
-# After the tag is pushed: tag runs that fail or do not end in time leave the tag published and stop
-# (main and the release wait; the version is spent, release the next one); a main that cannot move
-# fast-forward, or a release GitHub refuses, says what to finish by hand.
+# that name here or on the remote that is not this release's own; a main that dev does not hold; a dev
+# whose runs are not all green.
+# Once the tag is published, the release goes on from it: run again, the script finds the annotated tag
+# on the remote (its commit on dev, meson.build there saying the version) and takes it up where it
+# stopped, waiting for its runs, moving main, making the release. A tag run that fails spends the
+# version (release the next one); everything else that stops it says how to go on.
 #
 # Usage: tools/release.sh VERSION        e.g. tools/release.sh 0.4.0
 # Environment: CHAMAREL_REPO    the repository on GitHub (default dodotux/chamarel)
 #              CHAMAREL_REMOTE  the remote of this clone that is that repository (default origin)
 #              CHAMAREL_POLL    seconds between asks about the tag's runs (default 30)
 #              CHAMAREL_WAIT    seconds to wait for them (default 3600)
-# Exit: 0 released, 1 refused or stopped (said why), 2 could not.
-# Needs git, gh (signed in), curl, sha256sum or shasum.
+# Exit: 0 released (or found released already), 1 refused: nothing was published, 2 could not: nothing
+# was published, 3 the tag is published and the release is not finished (said why and what next),
+# 130 stopped by a signal (said whether the tag is published).
+# Needs git, gh (signed in), curl, gzip, sha256sum or shasum.
 set -eu
 export LC_ALL=C
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 die() { echo "release: $*" >&2; exit 2; }
 no() { echo "release: $*" >&2; exit 1; }
+# After the tag is published: the tag stays, the rest waits.
+stopped() { echo "release: $*" >&2; exit 3; }
 [ "$#" = 1 ] || die "usage: tools/release.sh VERSION"
 version=$1
 printf '%s\n' "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' || die "a version is three numbers, as 0.4.0: not '$version'"
 tag=v$version
+asset=chamarel-$version.tar.gz
+again="run tools/release.sh $version again"
 repo=${CHAMAREL_REPO:-dodotux/chamarel}
 remote=${CHAMAREL_REMOTE:-origin}
 poll=${CHAMAREL_POLL:-30}
 wait=${CHAMAREL_WAIT:-3600}
 case $poll$wait in *[!0-9]*) die "CHAMAREL_POLL and CHAMAREL_WAIT are numbers of seconds" ;; esac
-for t in git gh curl; do command -v "$t" >/dev/null || die "$t is missing: released nothing"; done
+for t in git gh curl gzip; do command -v "$t" >/dev/null || die "$t is missing: released nothing"; done
 if command -v sha256sum >/dev/null; then sum() { sha256sum <"$1" | cut -d' ' -f1; }
 elif command -v shasum >/dev/null; then sum() { shasum -a 256 <"$1" | cut -d' ' -f1; }
 else die "neither sha256sum nor shasum is installed: released nothing"; fi
@@ -45,11 +55,13 @@ limit=
 if command -v timeout >/dev/null; then limit="timeout --foreground 60"
 elif command -v gtimeout >/dev/null; then limit="gtimeout --foreground 60"; fi
 work=$(mktemp -d "${TMPDIR:-/tmp}/release.XXXXXX") || die "cannot make a work directory"
+published=
 trap 'rm -rf "$work"' EXIT
-trap 'exit 130' INT TERM HUP
+trap 'if [ -n "$published" ]; then echo "release: stopped: $tag is published; $again to finish" >&2
+else echo "release: stopped: nothing was published" >&2; fi; exit 130' INT TERM HUP
 
 # <workflow file> <branch or tag> <commit>: "success", "none", or "<status>|<conclusion>|<run id>" of the
-# first run of a push that is not a success.
+# first run of a push that is not a success; fails when GitHub does not answer.
 state() {
 	# shellcheck disable=SC2086 # $limit is empty or a command and its seconds
 	$limit gh run list -R "$repo" --workflow "$1" --branch "$2" --commit "$3" --limit 100 \
@@ -57,72 +69,127 @@ state() {
 		| if length == 0 then "none" else ((map(select(.status != "completed" or .conclusion != "success")) | .[0])
 		// {status: "completed", conclusion: "success", databaseId: 0})
 		| if .status == "completed" and .conclusion == "success" then "success"
-		else "\(.status)|\(.conclusion // "")|\(.databaseId)" end end' ||
-		die "cannot read the $1 runs of $2 from GitHub (above)"
+		else "\(.status)|\(.conclusion // "")|\(.databaseId)" end end'
 }
+# <commit>: the version meson.build says there.
+says() { git show "$1:meson.build" 2>/dev/null | sed -n "s/^  version: '\([^']*\)',\$/\1/p"; }
 
 echo "release: fetching $remote"
 git fetch -q --no-tags "$remote" "+refs/heads/dev:refs/remotes/$remote/dev" || die "cannot fetch dev from $remote"
-sha=$(git rev-parse -q --verify "refs/remotes/$remote/dev^{commit}") || die "$remote has no dev"
-short=$(git rev-parse --short "$sha")
-said=$(git show "$sha:meson.build" 2>/dev/null | sed -n "s/^  version: '\([^']*\)',\$/\1/p") || said=
-[ "$said" = "$version" ] || no "meson.build at dev ($short) says version '$said', not $version: raise it on dev first"
-git rev-parse -q --verify "refs/tags/$tag" >/dev/null &&
-	no "this clone has a tag $tag already: remove it (git tag -d $tag) or release another version"
-there=$(git ls-remote --tags "$remote" "refs/tags/$tag") || die "cannot ask $remote for its tags"
-[ -z "$there" ] || no "$remote has the tag $tag already: a version is released once; release another"
-main=$(git ls-remote --heads "$remote" refs/heads/main) || die "cannot ask $remote for main"
-main=${main%%"	"*}
-if [ -n "$main" ]; then
-	git merge-base --is-ancestor "$main" "$sha" 2>/dev/null ||
-		no "main ($(printf '%.12s' "$main")) is not behind dev ($short): main moves only fast-forward"
-fi
-for w in lint.yml build.yml; do
-	s=$(state "$w" dev "$sha")
-	case $s in
-	success) ;;
-	none) no "no $w run of $short from a push to dev: was it the last commit of its push? start one: gh workflow run $w -R $repo --ref dev" ;;
-	completed\|*) no "the $w run ${s##*|} of $short is ${s#completed|}: a release takes only a commit whose checks are all green" ;;
-	*) no "the $w run ${s##*|} of $short is still ${s%%|*}: wait for it, then release" ;;
-	esac
-done
-echo "release: dev $short is green and says $version"
+dev=$(git rev-parse -q --verify "refs/remotes/$remote/dev^{commit}") || die "$remote has no dev"
+there=$(git ls-remote "$remote" "refs/tags/$tag") || die "cannot ask $remote for its tags"
+there=${there%%"	"*}
+mine=$(git rev-parse -q --verify "refs/tags/$tag") || mine=
 
-git tag -a "$tag" -m "Chamarel $version" "$sha" || die "cannot make the tag $tag"
-if ! git push -q "$remote" "refs/tags/$tag"; then
-	git tag -d "$tag" >/dev/null 2>&1 || true
-	no "the push of $tag was refused (above): nothing was published"
+if [ -n "$there" ]; then
+	# A tag on the remote: this release's own, published by an earlier run, or another's.
+	git fetch -q --no-tags "$remote" "refs/tags/$tag" 2>/dev/null || die "cannot fetch the tag $tag from $remote"
+	[ "$(git rev-parse FETCH_HEAD)" = "$there" ] || die "the tag $tag on $remote changed while it was fetched"
+	[ "$(git cat-file -t "$there")" = tag ] ||
+		no "$remote has a light tag $tag: a version is released once; release another"
+	sha=$(git rev-parse -q --verify "$there^{commit}") ||
+		no "$remote has a tag $tag of no commit: a version is released once; release another"
+	git merge-base --is-ancestor "$sha" "$dev" ||
+		no "$remote has the tag $tag on a commit dev does not hold: a version is released once; release another"
+	[ "$(says "$sha")" = "$version" ] ||
+		no "$remote has the tag $tag on a commit whose meson.build does not say $version: a version is released once; release another"
+	[ -z "$mine" ] || [ "$mine" = "$there" ] ||
+		no "this clone's tag $tag is not the one on $remote: remove it (git tag -d $tag), then $again"
+	short=$(git rev-parse --short "$sha")
+	published=1
+	echo "release: $tag of $short is published already; going on from it"
+else
+	sha=$dev
+	short=$(git rev-parse --short "$sha")
+	said=$(says "$sha") || said=
+	[ "$said" = "$version" ] || no "meson.build at dev ($short) says version '$said', not $version: raise it on dev first"
+	if [ -n "$mine" ]; then
+		# A tag an earlier run made and did not push is pushed as it is; any other is not this release's.
+		if [ "$(git cat-file -t "$mine")" != tag ] || [ "$(git rev-parse "$mine^{commit}")" != "$sha" ]; then
+			no "this clone has a tag $tag already: remove it (git tag -d $tag) or release another version"
+		fi
+	fi
+	main=$(git ls-remote --heads "$remote" refs/heads/main) || die "cannot ask $remote for main"
+	main=${main%%"	"*}
+	if [ -n "$main" ]; then
+		git merge-base --is-ancestor "$main" "$sha" 2>/dev/null ||
+			no "main ($(printf '%.12s' "$main")) is not behind dev ($short): main moves only fast-forward"
+	fi
+	for w in lint.yml build.yml; do
+		s=$(state "$w" dev "$sha") || die "cannot read the $w runs of dev from GitHub (above)"
+		case $s in
+		success) ;;
+		none) no "no $w run of $short from a push to dev yet: GitHub may show a push's run only after a few minutes; wait, then run this again (no run at all: gh workflow run $w -R $repo --ref dev)" ;;
+		completed\|*) c=${s#completed|}; no "the $w run ${s##*|} of $short is ${c%|*}: a release takes only a commit whose checks are all green" ;;
+		*) no "the $w run ${s##*|} of $short is still ${s%%|*}: wait for it, then release" ;;
+		esac
+	done
+	echo "release: dev $short is green and says $version"
+	made=
+	if [ -z "$mine" ]; then git tag -a "$tag" -m "Chamarel $version" "$sha" || die "cannot make the tag $tag"; made=1; fi
+	if ! git push -q "$remote" "refs/tags/$tag"; then
+		[ -z "$made" ] || git tag -d "$tag" >/dev/null 2>&1 || true
+		no "the push of $tag was refused (above): nothing was published"
+	fi
+	published=1
+	echo "release: $tag is pushed"
 fi
-echo "release: $tag is pushed; waiting for its runs"
+
+echo "release: waiting for the runs of $tag"
 start=$(date +%s)
 while :; do
 	pending=
 	for w in lint.yml build.yml; do
-		s=$(state "$w" "$tag" "$sha")
+		# GitHub not answering once is no reason to stop: the deadline decides.
+		s=$(state "$w" "$tag" "$sha") || s=unanswered
 		case $s in
 		success) ;;
-		completed\|*) no "the $w run ${s##*|} of the tag $tag is ${s#completed|}: main and the release wait. $tag stays published; fix it on dev and release the next version" ;;
+		completed\|*) c=${s#completed|}; stopped "the $w run ${s##*|} of the tag $tag is ${c%|*}: main and the release wait. $tag stays published and this version is spent: fix it on dev and release the next one" ;;
+		unanswered) pending="$pending $w (GitHub did not answer)" ;;
 		*) pending="$pending $w" ;;
 		esac
 	done
 	[ -n "$pending" ] || break
 	[ $(($(date +%s) - start)) -lt "$wait" ] ||
-		no "the runs of$pending on $tag did not end in $wait s: when they are green, finish by hand: git push $remote $sha:refs/heads/main, then gh release create $tag -R $repo --verify-tag --latest"
+		stopped "the runs of$pending on $tag did not end in $wait s: $tag is published; $again to go on waiting"
 	sleep "$poll"
 done
 echo "release: the runs of $tag are green"
 
-git push -q "$remote" "$sha:refs/heads/main" ||
-	no "main could not move to $short (above): $tag is published, no release is made; finish by hand: gh release create $tag -R $repo --verify-tag --latest"
+main=$(git ls-remote --heads "$remote" refs/heads/main) || stopped "cannot ask $remote for main: $tag is published; $again to finish"
+main=${main%%"	"*}
+if [ "$main" != "$sha" ]; then
+	if [ -n "$main" ] && ! git merge-base --is-ancestor "$main" "$sha" 2>/dev/null; then
+		stopped "main ($(printf '%.12s' "$main")) is not behind $short any more: $tag is published, no release is made; $again once main is behind it"
+	fi
+	git push -q "$remote" "$sha:refs/heads/main" ||
+		stopped "main could not move to $short (above): $tag is published, no release is made; $again to finish"
+fi
+
+# A release an earlier run made: whole, or to be removed and made again.
+# shellcheck disable=SC2086 # $limit is empty or a command and its seconds
+if had=$($limit gh release view "$tag" -R "$repo" --json isDraft,assets \
+	-q "\"\(.isDraft) \(any(.assets[]; .name == \"$asset\"))\"" 2>/dev/null); then
+	[ "$had" = "false true" ] ||
+		stopped "GitHub has a release of $tag that is not whole (a draft, or without $asset): remove it (gh release delete $tag -R $repo --yes; the tag stays), then $again"
+	echo "release: Chamarel $version is released already, with $asset"
+	exit 0
+fi
 url=https://github.com/$repo/archive/refs/tags/$tag.tar.gz
 curl -fsSL --proto =https --connect-timeout 60 --speed-limit 1024 --speed-time 60 -o "$work/archive" "$url" ||
-	no "cannot fetch $url: main is at $short, no release is made; finish by hand: gh release create $tag -R $repo --verify-tag --latest"
-digest=$(sum "$work/archive")
+	stopped "cannot fetch $url: main is at $short, no release is made; $again to finish"
+# The archive must hold this commit: a tag moved, or an archive GitHub made of another tree, is no release.
+of=$(gzip -dc <"$work/archive" | git get-tar-commit-id) || of=
+[ "$of" = "$sha" ] ||
+	stopped "the archive GitHub made of $tag holds '${of:-no commit id}', not $sha: main is at $short, no release is made"
+mv "$work/archive" "$work/$asset"
+digest=$(sum "$work/$asset")
+download=https://github.com/$repo/releases/download/$tag/$asset
 printf '%s\n' "Chamarel $version: the GTK and labwc themes and the icon theme of the Dodotux desktop." "" \
-	"Build it from the archive of the tag:" "" "    $url" "    sha256 $digest" "" \
-	"meson setup and meson install, as the README says." >"$work/notes"
-gh release create "$tag" -R "$repo" --verify-tag --latest --title "Chamarel $version" --notes-file "$work/notes" >/dev/null ||
-	no "GitHub refused the release (above): $tag is published and main is at $short; finish by hand: gh release create $tag -R $repo --verify-tag --latest"
+	"Build it from the archive attached to this release, the tree of $tag (commit $sha):" "" \
+	"    $download" "    sha256 $digest" "" "meson setup and meson install, as the README says." >"$work/notes"
+gh release create "$tag" "$work/$asset" -R "$repo" --verify-tag --latest --title "Chamarel $version" --notes-file "$work/notes" >/dev/null ||
+	stopped "GitHub refused the release (above): $tag is published and main is at $short; $again to finish"
 echo "release: Chamarel $version is released"
-echo "$url"
+echo "$download"
 echo "sha256 $digest"

@@ -48,8 +48,10 @@ commit (hooks) --> push to dev --> CI: lint.yml + build.yml --> tools/release.sh
 `main` holds what is released; open pull requests against `dev`. `tools/release.sh <version>` releases
 the newest commit of `dev` once its runs are green and `meson.build` says that version: it pushes the
 tag `v<version>`, waits for CI to pass on the tag too, moves `main` there (fast-forward) and makes a
-GitHub release whose notes give the address and sha256 of the tag's archive. Nothing reaches `main` any
-other way. Dodotux takes a release as the source of its `chamarel-*` packages.
+GitHub release that carries the tag's archive as a file, `chamarel-<version>.tar.gz`, once the archive is
+seen to hold that commit; the notes give the file's address and sha256. Stopped after the tag is
+published, it is run again and goes on from the tag. Nothing reaches `main` any other way. Dodotux takes
+that file as the source of its `chamarel-*` packages.
 
 ## Rules
 
