@@ -6,7 +6,9 @@
 # (the tool finds its root from where it lies) with a small palette, one template and its output.
 # Each case breaks one thing and runs `theme.py --check`; it must refuse with the expected message,
 # or pass where the case says so. Cases of a consumer's targets (--targets) add a second template and a
-# targets file of their own. Cases of what the tool writes run write mode and read the output.
+# targets file of their own. Cases of a consumer outside the tree (--consumer) put its template and
+# targets file in use/, and run from there, the tool as ../tools/theme.py. Cases of what the tool
+# writes run write mode and read the output.
 # The last case runs the check on this repository's own palette. Expected ratios were worked out
 # apart from the tool (WCAG 2 by hand), coloured where a channel mix-up would show.
 #
@@ -24,10 +26,11 @@ cp "$root/tools/theme.py" "$work/tools/"
 failures=0
 
 # A clean fixture: every role used, the pair above its threshold, ANSI dark to light, output fresh.
-# No consumer: args is empty.
+# No consumer: args is empty; the tool runs from the fixture's root.
 reset() {
-	args=
+	args='' tool="$work/tools/theme.py" from=$work
 	rm -f "$work/t/b.in" "$work/t/b-light" "$work/t/c.json"
+	rm -rf "$work/use"
 	cat >"$work/palette.json" <<'EOF'
 {
   "brand": { "dark": "#101010" },
@@ -62,10 +65,22 @@ consumer() {
 	write
 }
 
+# On top of the clean fixture: a consumer outside the tree, in use/, with the same template as
+# consumer()'s and its targets file use/c.json; run from use/ with --consumer, the tool as a relative
+# path; its output fresh.
+outside() {
+	palette 'P["variants"]["light"]["deep"] = {"color": "#0E6E73"}; P["given"] = {"light": ["deep"]}'
+	mkdir -p "$work/use/t"
+	printf '%s\n' '# a consumer template' 'deep @@deep@@ on @@bg@@' >"$work/use/t/b.in"
+	printf '%s\n' '{ "targets": [ { "template": "t/b.in", "output": "t/b-light", "variant": "light", "comment": "#" } ] }' >"$work/use/c.json"
+	args="--consumer c.json" tool=../tools/theme.py from=$work/use
+	write
+}
+
 # Write mode with the case's arguments, its outcome left to the check that follows.
 write() {
 	# shellcheck disable=SC2086 # args: words without spaces, split on purpose
-	python3 "$work/tools/theme.py" $args >/dev/null 2>&1 || true
+	(cd "$from" && python3 "$tool" $args) >/dev/null 2>&1 || true
 }
 
 # Change the palette with one python statement on P (the parsed JSON).
@@ -85,7 +100,7 @@ fail() {
 # <label> <want: pass|fail> <text the refusal must hold, or "" for a pass>
 check() {
 	# shellcheck disable=SC2086 # args: words without spaces, split on purpose
-	python3 "$work/tools/theme.py" --check $args >"$work/out" 2>&1 && rc=0 || rc=$?
+	(cd "$from" && python3 "$tool" --check $args) >"$work/out" 2>&1 && rc=0 || rc=$?
 	if [ "$2" = pass ] && [ "$rc" = 0 ]; then
 		echo "PASS $1"
 	elif [ "$2" = fail ] && [ "$rc" = 1 ] && grep -qF -- "$3" "$work/out" && ! grep -q Traceback "$work/out"; then
@@ -374,7 +389,69 @@ write
 if grep -qxF 'deep #0E6E73 on #FFFFFF' "$work/t/b-light" 2>/dev/null; then echo "PASS write mode writes the consumer's outputs too"
 else fail "write mode writes the consumer's outputs too"; fi
 reset
-for bad in '--bogus' '--targets' '--check --check' '--targets t/c.json --targets t/c.json'; do
+outside
+check "a consumer outside the tree, fresh, passes from its own directory" pass ""
+outside
+rm "$work/t/a.in" "$work/t/a-light"
+check "a consumer needs none of the palette's own templates, and roles only they draw are not called unused" pass ""
+outside
+printf '{\n' >"$work/use/palette.json"
+check "a consumer's palette is the one beside the tool, not one in the working directory" pass ""
+outside
+from=$work tool=tools/theme.py args="--consumer use/c.json"
+check "a consumer's template is taken from the working directory, not from the targets file's" fail "targets: t/b.in does not exist"
+outside
+from=$work tool=tools/theme.py
+check "a consumer's targets file is taken from the working directory" fail "c.json: [Errno 2]"
+outside
+palette 'P["variants"]["light"]["spare"] = {"color": "#123456"}; P["given"]["light"].append("spare")'
+check "a consumer: a given role it does not draw is refused" fail "given/light: spare is drawn by no template of c.json; remove it from given"
+outside
+printf '%s\n' 'x @@bg/40@@' >>"$work/use/t/b.in"
+palette 'P["given"]["light"].append("bg/40")'
+write
+check "a consumer: a translucency it draws and no pair judges is refused" fail "bg/40 is translucent in light and judged by no pair"
+outside
+printf '%s\n' 'x @@bg/40@@' >>"$work/use/t/b.in"
+palette 'P["given"]["light"].append("bg/40"); P["pairs"]["light"].append(["fg", "bg/40 over bg", "text"])'
+write
+check "a consumer: a translucency it draws, given and judged, passes" pass ""
+outside
+printf '%s\n' 'x @@fg/80@@ @@tint/33@@' >>"$work/t/a.in"
+palette 'P["pairs"]["light"].append(["fg/80 over bg", "bg", "graphic"]); P["alpha-decor"] = {"tint/33": "a shadow the palette draws"}'
+check "a consumer: a pair or a decor entry only the palette's own templates draw is left to the release" pass ""
+outside
+palette 'P["variants"]["light"]["fg"] = {"color": "#EEEEEE"}'
+check "a consumer: a pair below its contrast is refused" fail "light: fg on bg = "
+outside
+printf '%s\n' 'x #123456' >>"$work/use/t/b.in"
+check "a consumer outside the tree: a template holding a colour literal is refused" fail "t/b.in:3: colour literal '#123456', use a role"
+outside
+printf '%s\n' 'x @@nope@@' >>"$work/use/t/b.in"
+check "a consumer outside the tree: a template naming an unknown role is refused" fail "t/b.in: unknown role 'nope'"
+outside
+printf '%s\n' 'edited by hand' >>"$work/use/t/b-light"
+check "a consumer's stale output is refused, and the fix names the tool as it was run" fail "t/b-light is out of date: run python3 ../tools/theme.py --consumer c.json"
+outside
+printf '%s\n' '{ "targets": [], "pairs": {} }' >"$work/use/c.json"
+check "a consumer's targets file with a key besides targets and about is refused" fail "c.json: unknown key 'pairs'"
+outside
+printf '%s\n' 'edited by hand' >>"$work/t/a-light"
+rm -f "$work/use/t/b-light"
+write
+if grep -qxF 'deep #0E6E73 on #FFFFFF' "$work/use/t/b-light" 2>/dev/null && grep -qxF 'edited by hand' "$work/t/a-light"; then
+	echo "PASS a consumer's write mode writes its outputs and none of the palette's own"
+else fail "a consumer's write mode writes its outputs and none of the palette's own"; fi
+reset
+outside
+rm -f "$work/use/t/b-light"
+printf '%s\n' 'x @@nope@@' >>"$work/use/t/b.in"
+write
+if [ ! -e "$work/use/t/b-light" ]; then echo "PASS a consumer's write mode with a rule broken writes nothing"
+else fail "a consumer's write mode with a rule broken writes nothing"; fi
+reset
+for bad in '--bogus' '--targets' '--check --check' '--targets t/c.json --targets t/c.json' \
+	'--consumer' '--consumer c.json --consumer c.json' '--consumer c.json --targets t/c.json' '--targets t/c.json --consumer c.json'; do
 	# shellcheck disable=SC2086 # bad: words without spaces, split on purpose
 	python3 "$work/tools/theme.py" $bad >"$work/out" 2>&1 && rc=0 || rc=$?
 	if [ "$rc" = 2 ] && grep -q '^usage: theme.py' "$work/out"; then echo "PASS arguments '$bad' are a usage error"

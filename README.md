@@ -49,6 +49,20 @@ Every colour lives in `palette.json`: brand colours, the roles a theme is writte
 contrast each pair of roles must keep. `tools/theme.py` fills the templates (`*.in`) from it; the files
 it writes are part of the source, so a build needs no Python.
 
+A program outside Chamarel (a terminal, a panel, a login screen) can take its colours from the
+palette too. It keeps a copy of a release's `palette.json` and `tools/theme.py`, laid out side by side
+as here, and a targets file of its own, `{"targets": [...]}`, each target as in the palette. From its
+own top directory it runs
+
+    python3 <copy>/tools/theme.py --consumer <targets file> [--check]
+
+The palette is read from beside the tool; the targets file and every template and output it names
+are taken from the working directory. Only the consumer's templates are read and only its outputs
+written: Chamarel's own templates are not needed. What only the consumer draws must be listed in the
+palette's `given`. The check of a release here makes sure that every role, pair and translucency of
+the palette is drawn by Chamarel or given, so the consumer's check asks the rest: that each given entry
+is drawn by its templates, and that each translucency they draw is judged by a pair or `alpha-decor`.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
