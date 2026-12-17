@@ -50,8 +50,10 @@ the newest commit of `dev` once its runs are green and `meson.build` says that v
 tag `v<version>`, waits for CI to pass on the tag too, moves `main` there (fast-forward) and makes a
 GitHub release that carries the tag's archive as a file, `chamarel-<version>.tar.gz`, once the archive is
 seen to hold that commit; the notes give the file's address and sha256. Stopped after the tag is
-published, it is run again and goes on from the tag. Nothing reaches `main` any other way. Dodotux takes
-that file as the source of its `chamarel-*` packages.
+published, it is run again and goes on from the tag. Nothing reaches `main` any other way, so CI does
+not run again when `main` moves: the commit has passed on `dev` and on the tag. Dodotux takes that file
+as the source of its `chamarel-*` packages, and its `palette.json` and `tools/theme.py` to check its own
+targets (`--consumer`, see the README).
 
 ## Rules
 

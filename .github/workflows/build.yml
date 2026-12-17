@@ -10,7 +10,8 @@ name: build
 
 on:
   push:
-    branches: [main, dev]
+    # Not main: tools/release.sh moves it only to a commit already green on dev and on its tag.
+    branches: [dev]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
