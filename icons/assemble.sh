@@ -4,10 +4,10 @@
 #
 # assemble.sh <out>: put the Chamarel icon theme together in <out> (meson install gives it
 # <destdir>/usr/share/icons/Chamarel), from the source tree it lives in:
-#   kora/   the Kora release (component tarball): the base, its "kora" variant whole; KORA in the
-#           environment (meson option kora) names another directory;
-#   tela/   the Tela release (component tarball): only its folders and file types, recoloured; TELA
-#           in the environment (meson option tela) names another directory;
+#   kora/   at the top of the source: the Kora release, the base, its "kora" variant whole; KORA in
+#           the environment (meson option kora) names another directory;
+#   tela/   at the top of the source: the Tela release, only its folders and file types, recoloured;
+#           TELA in the environment (meson option tela) names another directory;
 #   icons/  our own icons, generated from icons-src/ by tools/theme.py, drawn last;
 #   colours the palette roles "folder" and "folder-paper" the Tela folders are recoloured to
 #           (also generated);
@@ -25,10 +25,10 @@ case ${out##*/} in '' | . | ..) die "<out> must name a new directory, not '$1'" 
 src=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
 # A relative KORA or TELA is taken from where it is run.
 # CDPATH would send a relative cd elsewhere, and make it print where it went.
-kora=$(CDPATH='' cd -- "${KORA:-$src/kora}" 2>/dev/null && pwd)/kora || die "no Kora release in ${KORA:-$src/kora}"
-tela=$(CDPATH='' cd -- "${TELA:-$src/tela}" 2>/dev/null && pwd) || die "no Tela release in ${TELA:-$src/tela}"
-[ -d "$kora/places/scalable" ] || die "no Kora release in ${KORA:-$src/kora}"
-[ -d "$tela/src/scalable/places" ] && [ -d "$tela/links/scalable/places" ] || die "no Tela release in ${TELA:-$src/tela}"
+kora=$(CDPATH='' cd -- "${KORA:-$src/../kora}" 2>/dev/null && pwd)/kora || die "no Kora release in ${KORA:-$src/../kora}"
+tela=$(CDPATH='' cd -- "${TELA:-$src/../tela}" 2>/dev/null && pwd) || die "no Tela release in ${TELA:-$src/../tela}"
+[ -d "$kora/places/scalable" ] || die "no Kora release in ${KORA:-$src/../kora}"
+[ -d "$tela/src/scalable/places" ] && [ -d "$tela/links/scalable/places" ] || die "no Tela release in ${TELA:-$src/../tela}"
 
 # The folder colours, from palette.json through theme.py: lines folder=#RRGGBB (the folder)
 # and paper=#RRGGBB (its sheet and symbol).
