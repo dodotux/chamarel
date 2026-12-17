@@ -184,6 +184,13 @@ expect "a light tag of that name on the remote: refused" 1 "has a light tag v0.4
 fresh; git -C "$c" tag -a v0.4.0 -m "Chamarel 0.4.0" "$side" && git -C "$c" push -q origin refs/tags/v0.4.0 && git -C "$c" tag -d v0.4.0 >/dev/null
 release 0.4.0
 expect "a tag of that name on the remote, on a commit dev does not hold: refused" 1 "on a commit dev does not hold" kept skip none
+fresh; git -C "$c" tag -a v0.4.0 -m "Chamarel 0.4.0" "$older" && git -C "$c" push -q origin refs/tags/v0.4.0 && git -C "$c" tag -d v0.4.0 >/dev/null
+release 0.4.0
+expect "a tag of that name on the remote, on a commit of dev that says another version: refused" 1 "does not say 0.4.0" kept skip none
+fresh; git -C "$c" tag -a v0.4.0 -m "Chamarel 0.4.0" "$(printf 'a blob\n' | git -C "$c" hash-object -w --stdin)"
+git -C "$c" push -q origin refs/tags/v0.4.0 && git -C "$c" tag -d v0.4.0 >/dev/null
+release 0.4.0
+expect "a tag of that name on the remote, of no commit: refused" 1 "of no commit" kept skip none
 fresh; git -C "$c" tag v0.4.0 "$older"; release 0.4.0
 expect "another tag of that name in this clone: refused" 1 "this clone has a tag v0.4.0 already" kept none none
 fresh; git -C "$work/remote.git" update-ref refs/heads/main "$side"; release 0.4.0
@@ -228,6 +235,12 @@ printf '#!/bin/sh\nwhile read -r _ _ ref; do case $ref in refs/heads/main) echo 
 	>"$work/remote.git/hooks/pre-receive" && chmod +x "$work/remote.git/hooks/pre-receive"
 release 0.4.0
 expect "main cannot move: stops, the tag published, says to run again" 3 "main could not move" kept pushed none
+fresh
+# Someone moves main elsewhere while the tag's runs go on.
+printf '#!/bin/sh\ngit update-ref refs/heads/main %s\n' "$side" >"$work/remote.git/hooks/post-receive" && chmod +x "$work/remote.git/hooks/post-receive"
+release 0.4.0
+rm -f "$work/remote.git/hooks/post-receive"
+expect "main moved off dev's line after the tag: stops, says to run again once it is behind" 3 "is not behind" skip pushed none
 
 fresh; tagged; was=$(remote_tag); runs lint.yml dev "$failed"; release 0.4.0
 expect "the tag published by an earlier run: goes on from it, main, the release" 0 "going on from it" moved pushed made

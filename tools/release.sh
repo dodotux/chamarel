@@ -84,7 +84,7 @@ mine=$(git rev-parse -q --verify "refs/tags/$tag") || mine=
 if [ -n "$there" ]; then
 	# A tag on the remote: this release's own, published by an earlier run, or another's.
 	git fetch -q --no-tags "$remote" "refs/tags/$tag" 2>/dev/null || die "cannot fetch the tag $tag from $remote"
-	[ "$(git rev-parse FETCH_HEAD)" = "$there" ] || die "the tag $tag on $remote changed while it was fetched"
+	there=$(git rev-parse FETCH_HEAD)
 	[ "$(git cat-file -t "$there")" = tag ] ||
 		no "$remote has a light tag $tag: a version is released once; release another"
 	sha=$(git rev-parse -q --verify "$there^{commit}") ||
@@ -158,13 +158,12 @@ echo "release: the runs of $tag are green"
 
 main=$(git ls-remote --heads "$remote" refs/heads/main) || stopped "cannot ask $remote for main: $tag is published; $again to finish"
 main=${main%%"	"*}
-if [ "$main" != "$sha" ]; then
-	if [ -n "$main" ] && ! git merge-base --is-ancestor "$main" "$sha" 2>/dev/null; then
-		stopped "main ($(printf '%.12s' "$main")) is not behind $short any more: $tag is published, no release is made; $again once main is behind it"
-	fi
-	git push -q "$remote" "$sha:refs/heads/main" ||
-		stopped "main could not move to $short (above): $tag is published, no release is made; $again to finish"
+if [ -n "$main" ] && ! git merge-base --is-ancestor "$main" "$sha" 2>/dev/null; then
+	stopped "main ($(printf '%.12s' "$main")) is not behind $short any more: $tag is published, no release is made; $again once main is behind it"
 fi
+# Fast-forward only, never forced; a main already there stays as it is.
+git push -q "$remote" "$sha:refs/heads/main" ||
+	stopped "main could not move to $short (above): $tag is published, no release is made; $again to finish"
 
 # A release an earlier run made: whole, or to be removed and made again.
 # shellcheck disable=SC2086 # $limit is empty or a command and its seconds
