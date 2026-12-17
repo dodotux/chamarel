@@ -59,9 +59,11 @@ own top directory it runs
 The palette is read from beside the tool; the targets file and every template and output it names
 are taken from the working directory. Only the consumer's templates are read and only its outputs
 written: Chamarel's own templates are not needed. What only the consumer draws must be listed in the
-palette's `given`. The check of a release here makes sure that every role, pair and translucency of
-the palette is drawn by Chamarel or given, so the consumer's check asks the rest: that each given entry
-is drawn by its templates, and that each translucency they draw is judged by a pair or `alpha-decor`.
+palette's `given`, per variant. The check of a release here makes sure that every role and every
+translucency a pair judges is drawn by Chamarel or given, in each variant, so the consumer's check asks
+the rest: each given entry is drawn by its templates, and each translucency they draw in a variant is
+given in it or judged by a pair of it. `given` is written for one consumer, Dodotux, the desktop
+Chamarel was made for: it holds exactly what Dodotux draws and Chamarel does not.
 
 ## Contributing
 

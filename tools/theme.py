@@ -26,12 +26,14 @@ given must hold exactly what the consumer draws and the palette's templates do n
 missing or left over is refused.
 
 With --consumer the palette's own templates are not there to read, and need not be: the check of a
-release here (without --consumer) makes sure that every role, every translucency a pair judges and
-every alpha-decor entry is drawn by the palette's own templates or given, and that nothing given is
-drawn by them. So a consumer draws nothing outside what the palette draws or gives it, and its check
-asks the rest: each given entry is drawn by the consumer's templates, each translucency they draw is
-judged by a pair or listed in alpha-decor, every pair reaches its contrast, and every output is fresh.
-"Used by no template" and "drawn by no template" are left to the check of the release.
+release here (without --consumer) makes sure that, in each variant, every role and every translucency
+a pair of that variant judges is drawn by the palette's own templates or given, and that nothing given
+is drawn by them. So the consumer's check asks the rest: each given entry is drawn by its templates;
+each translucency they draw in a variant is given in that variant or judged by a pair of it
+(alpha-decor is one list for every variant, so it settles no variant: a translucency only decor judges
+must be given to the consumer); every pair reaches its contrast; every output is fresh. "Used by no
+template" and "drawn by no template" are left to the check of the release. given is written for one
+consumer, Dodotux: it must hold exactly what that consumer draws and the palette does not.
 
 The palette's form is checked first, whole (objects, lists and text where they belong); a palette
 of the wrong form is refused by name before anything is computed from it.
@@ -64,6 +66,7 @@ their text.
 """
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -288,7 +291,13 @@ def check_pairs(palette: dict, roles: dict, drawn: dict, given: dict, errors: li
         translucent = {g: f"given/{variant}" for g in given[variant] if "/" in g}
         translucent.update(drawn[variant])
         for k, where in sorted(translucent.items()):
-            if k not in judged and k not in decor:
+            if k in judged or (k in decor and (whole or k in given[variant])):
+                continue
+            if k in decor:
+                errors.append(f"{where}: {k} is translucent in {variant} and only alpha-decor judges it, which is one"
+                              f" list for every variant: give it to the consumer in {variant}, or judge it by a pair"
+                              f" of {variant}")
+            else:
                 errors.append(f"{where}: {k} is translucent in {variant} and judged by no pair: add a pair"
                               f" '{k} over <what lies under it>' or list it in alpha-decor with the reason")
     for k in sorted(decor if whole else ()):
@@ -385,7 +394,7 @@ def main() -> int:
     # A consumer's paths are the working directory's; in Chamarel they are its root's.
     base = Path() if alone else ROOT
     if alone:
-        run = f"python3 {sys.argv[0]} --consumer {source}"
+        run = f"python3 {shlex.quote(sys.argv[0])} --consumer {shlex.quote(source)}"
     else:
         run = "python3 tools/theme.py" + (f" --targets {source}" if source else "")
     errors = []

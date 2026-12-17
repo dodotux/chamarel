@@ -401,8 +401,8 @@ outside
 from=$work tool=tools/theme.py args="--consumer use/c.json"
 check "a consumer's template is taken from the working directory, not from the targets file's" fail "targets: t/b.in does not exist"
 outside
-from=$work tool=tools/theme.py
-check "a consumer's targets file is taken from the working directory" fail "c.json: [Errno 2]"
+mv "$work/use/c.json" "$work/c.json"
+check "a consumer's targets file is taken from the working directory, not from Chamarel's root" fail "c.json: [Errno 2]"
 outside
 palette 'P["variants"]["light"]["spare"] = {"color": "#123456"}; P["given"]["light"].append("spare")'
 check "a consumer: a given role it does not draw is refused" fail "given/light: spare is drawn by no template of c.json; remove it from given"
@@ -410,7 +410,22 @@ outside
 printf '%s\n' 'x @@bg/40@@' >>"$work/use/t/b.in"
 palette 'P["given"]["light"].append("bg/40")'
 write
-check "a consumer: a translucency it draws and no pair judges is refused" fail "bg/40 is translucent in light and judged by no pair"
+check "a consumer: a given translucency no pair judges is refused" fail "bg/40 is translucent in light and judged by no pair"
+outside
+printf '%s\n' 'x @@fg/40@@' >>"$work/use/t/b.in"
+write
+check "a consumer: a translucency it draws, not given, that no pair judges is refused" fail "t/b.in: fg/40 is translucent in light and judged by no pair"
+outside
+printf '%s\n' 'x @@bg/40@@' >>"$work/t/a.in"
+printf '%s\n' 'x @@bg/40@@' >>"$work/use/t/b.in"
+palette 'P["alpha-decor"] = {"bg/40": "a shadow: nothing is drawn on it"}'
+write
+check "a consumer: a translucency only alpha-decor judges, not given to it, is refused" fail "t/b.in: bg/40 is translucent in light and only alpha-decor judges it"
+outside
+printf '%s\n' 'x @@bg/40@@' >>"$work/use/t/b.in"
+palette 'P["alpha-decor"] = {"bg/40": "a shadow: nothing is drawn on it"}; P["given"]["light"].append("bg/40")'
+write
+check "a consumer: a translucency only alpha-decor judges, given to it, passes" pass ""
 outside
 printf '%s\n' 'x @@bg/40@@' >>"$work/use/t/b.in"
 palette 'P["given"]["light"].append("bg/40"); P["pairs"]["light"].append(["fg", "bg/40 over bg", "text"])'
