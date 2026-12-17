@@ -1,6 +1,6 @@
 {
   "name": "Mauritius",
-  "about": "Brand colours, then the roles a theme is written in. Templates name roles, never colours. A role takes a brand colour by name or a hex for a neutral tint. No fitting role: add one here with its meaning, do not copy a hex from a neighbouring config. The palette is Chamarel's; other programs take its roles through targets files of their own, and \"given\" names, per variant, what only their templates draw. Applied by brand/tools/theme.py.",
+  "about": "Brand colours, then the roles a theme is written in. Templates name roles, never colours. A role takes a brand colour by name or a hex for a neutral tint. No fitting role: add one here with its meaning, do not copy a hex from a neighbouring config. The palette is Chamarel's; other programs take its roles through targets files of their own, and \"given\" names, per variant, what only their templates draw. Applied by tools/theme.py.",
   "brand": {
     "jungle": "#0E2620",
     "palm": "#1F6B45",

@@ -5,9 +5,9 @@
 
 Run:    python3 tools/theme.py [--check] [--targets FILE]
         without --check: write every target; with it: write nothing, exit 1 if a rule is broken
-        --targets FILE: the targets of a consumer of the palette too (the Dodotux monorepo:
-        brand/theme-targets.json), checked and written with the palette's own; a relative path is
-        taken from the root, never from the working directory
+        --targets FILE: more targets, checked and written with the palette's own; a relative
+        FILE, and every template and output it names, is taken from the root of Chamarel, never
+        from the working directory, so it serves only targets inside this tree
 Input:  palette.json (brand colours, roles, pairs, the palette's own targets), the consumer's
         targets file when given, and the targets' *.in templates
 Output: the targets' output files, e.g. theme/labwc/frames-light (stdlib only)

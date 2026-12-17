@@ -23,8 +23,8 @@ after the island of Mauritius. It installs on its own, on any distribution.
 Chamarel builds with meson, as a distribution packages it:
 
 ```sh
-meson setup build -Dkora=/path/to/kora -Dtela=/path/to/tela
-meson install -C build --destdir "$PWD/out"
+meson setup ../build -Dkora=/path/to/kora -Dtela=/path/to/tela
+meson install -C ../build --destdir "$PWD/../out"
 ```
 
 | Option | Default | |
@@ -34,8 +34,10 @@ meson install -C build --destdir "$PWD/out"
 | `kora`, `tela` | `kora`, `tela` | where the Kora and Tela releases are unpacked; relative to the source |
 
 `icons/components` lists the Kora and Tela releases the icons are made for, with the sha256 of each.
-Nothing is fetched or built in the build directory: each part installs straight from the source. The
-GTK themes need adw-gtk3 installed.
+The build directory is outside the source, so no file of a build is ever packed with it. Nothing is
+fetched or built there: each part installs straight from the source. The GTK themes need adw-gtk3
+installed. The icon theme is put together in its target and refuses one that is there already: remove
+`<datadir>/icons/Chamarel` before installing it again.
 
 A release is a tag `v<version>`. Its GitHub release carries the archive of the tag as a file,
 `chamarel-<version>.tar.gz`: that is what a distribution builds from, and the release notes give its
@@ -45,8 +47,7 @@ sha256.
 
 Every colour lives in `palette.json`: brand colours, the roles a theme is written in, and the
 contrast each pair of roles must keep. `tools/theme.py` fills the templates (`*.in`) from it; the files
-it writes are part of the source, so a build needs no Python. Programs outside Chamarel (a terminal, a
-login screen) can take its roles through a targets file of their own (`tools/theme.py --targets`).
+it writes are part of the source, so a build needs no Python.
 
 ## Contributing
 
