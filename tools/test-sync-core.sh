@@ -90,6 +90,77 @@ check --against "$src"
 if [ "$rc" = 0 ]; then ok "the copy matches its source at the pinned commit"; else bad "the copy matches its source at the pinned commit (exit $rc): $out"; fi
 sync
 if [ "$rc" = 0 ] && said "already has the core"; then ok "nothing new: no commit"; else bad "nothing new: no commit (exit $rc): $out"; fi
+
+# The copy judged by the source's script (--copy), as its CI and the source's watch judge it.
+sum256() { if command -v sha256sum >/dev/null; then sha256sum <"$1"; else shasum -a 256 <"$1"; fi | cut -d' ' -f1; }
+copycheck() { out=$(sh "$src/tools/check-core.sh" --copy "$t" 2>&1) && rc=0 || rc=$?; }
+# <label> <want exit> [text]: what --copy says once the copy's changes are committed (it judges the
+# commit, never the working tree); the commit is undone after.
+copyexpect() {
+	before=$(git -C "$t" rev-parse HEAD)
+	gc "$t" add -A && gc "$t" commit -q --no-verify --allow-empty -m "test: the copy as judged"
+	copycheck
+	if [ "$rc" = "$2" ] && { [ -z "${3:-}" ] || said "$3"; }; then ok "$1"
+	else bad "$1 (exit $rc, want $2): $(printf '%s' "$out" | tail -n 2 | tr '\n' ' ')"; fi
+	git -C "$t" reset -q --hard "$before"
+}
+copyexpect "the source judges its copy: it holds the core of its pin" 0 "holds the core of"
+# As the copy's CI calls it: from the top of the copy, the copy named relatively.
+out=$(cd "$t" && sh "$src/tools/check-core.sh" --copy . 2>&1) && rc=0 || rc=$?
+if [ "$rc" = 0 ] && said "holds the core of"; then ok "the copy named as . from its own top: judged, not the source"
+else bad "the copy named as . from its own top: judged, not the source (exit $rc): $(printf '%s' "$out" | tail -n 1)"; fi
+printf '# an edit\n' >>"$t/tools/check-text.sh"
+copycheck
+if [ "$rc" = 0 ]; then ok "an edit in the copy's working tree only: its commit is judged, and holds"
+else bad "an edit in the copy's working tree only: its commit is judged, and holds (exit $rc): $(printf '%s' "$out" | tail -n 1)"; fi
+git -C "$t" checkout -q -- .
+rm "$t/tools/check-text.sh" && ln -s "$src/tools/check-text.sh" "$t/tools/check-text.sh"
+copyexpect "a core file committed as a link to the source's: refused" 1 "tools/check-text.sh is pinned and not a file in the commit"
+rm -r "$t/tools" && ln -s "$src/tools" "$t/tools"
+copyexpect "a core directory committed as a link to the source's: refused" 1 "tools/check-text.sh is pinned and not in the commit"
+chmod -x "$t/.githooks/pre-commit"
+copyexpect "a hook committed without its mode: refused, both modes named" 1 ".githooks/pre-commit in $t has the mode 100644, the core's"
+printf '%s' "$(cat "$t/.core/source")" >"$work/no-newline" && cp "$work/no-newline" "$t/.core/source"
+copyexpect "a copy's .core/source without its last newline: refused, not read short" 1 ".core/source does not end with a newline"
+rm "$t/checks.conf" && ln -s "$work/nowhere" "$t/checks.conf"
+copyexpect "a copy's checks.conf committed as a link: refused" 1 "checks.conf is not a plain file in its commit"
+cp "$t/.core/source" "$work/pin-outside" && rm "$t/.core/source" && ln -s "$work/pin-outside" "$t/.core/source"
+copyexpect "a copy's .core/source committed as a link: refused" 1 ".core/source is not a plain file in its commit"
+mkdir "$work/plain"
+out=$(sh "$src/tools/check-core.sh" --copy "$work/plain" 2>&1) && rc=0 || rc=$?
+if [ "$rc" = 2 ] && said "is not a clone with a working tree"; then ok "a directory that is no clone: could not check"
+else bad "a directory that is no clone: could not check (exit $rc): $(printf '%s' "$out" | tail -n 1)"; fi
+git init -q "$work/unborn"
+out=$(sh "$src/tools/check-core.sh" --copy "$work/unborn" 2>&1) && rc=0 || rc=$?
+if [ "$rc" = 2 ] && said "has no commit to judge"; then ok "a clone with no commit yet: could not check"
+else bad "a clone with no commit yet: could not check (exit $rc): $(printf '%s' "$out" | tail -n 1)"; fi
+out=$(sh "$src/tools/check-core.sh" --copy "$t/tools" 2>&1) && rc=0 || rc=$?
+if [ "$rc" = 2 ] && said "is not the top of its clone"; then ok "a directory inside a copy: could not check"
+else bad "a directory inside a copy: could not check (exit $rc): $(printf '%s' "$out" | tail -n 1)"; fi
+printf '# an edit\n' >>"$t/tools/check-text.sh"
+copyexpect "a copy whose file differs from the source at its pin: refused, named" 1 "tools/check-text.sh in $t is not the core's"
+# A copy that certifies itself: an edited file and its own sum written into .core/source.
+printf '# an edit\n' >>"$t/tools/check-text.sh"
+sed "s|^[0-9a-f]*  tools/check-text.sh\$|$(sum256 "$t/tools/check-text.sh")  tools/check-text.sh|" "$t/.core/source" >"$work/self"
+cp "$work/self" "$t/.core/source"
+copyexpect "a copy that pins its own edit: refused by the source" 1 "tools/check-text.sh at"
+sed '$d' "$t/.core/source" >"$work/short" && cp "$work/short" "$t/.core/source"
+copyexpect "a copy that pins fewer files than the core at its pin: refused" 1 "not pinned in"
+printf 'core-source yes\n' >>"$t/checks.conf"
+copyexpect "a copy that calls itself the source: refused by the source" 1 "says core-source"
+sed "1s/.*/source $(printf '%040d' 7)/" "$t/.core/source" >"$work/unknown" && cp "$work/unknown" "$t/.core/source"
+copyexpect "a pin the source does not hold: refused" 1 "is not a commit of the source"
+pushed=$(git -C "$src" rev-parse HEAD)
+gc "$src" commit -q --allow-empty --no-verify -m "chore: not pushed"
+sed "1s/.*/source $(git -C "$src" rev-parse HEAD)/" "$t/.core/source" >"$work/local" && cp "$work/local" "$t/.core/source"
+copyexpect "a pin on neither origin/dev nor origin/main of the source: refused" 1 "on neither origin/dev nor origin/main"
+gc "$src" reset -q --hard "$pushed"
+# The source moved on (CI fetches its newest commit, not the pin): an older pin still holds.
+gc "$src" commit -q --allow-empty --no-verify -m "chore: the source moves on" && gc "$src" push -q origin HEAD:dev && gc "$src" fetch -q origin
+copyexpect "the source at a later commit judges an older pin" 0 "holds the core of $pushed"
+git -C "$src" update-ref -d refs/remotes/origin/dev
+copyexpect "a source without origin/dev and origin/main: could not check" 2 "neither origin/dev nor origin/main (fetch"
+gc "$src" fetch -q origin
 # The core's own hook tests, in a repository that holds a copy and no part of its own. Inside them the
 # tests of bringing the core are stand-ins, so they may run with no mark of this test.
 out=$(cd "$t" && env -u DODOTUX_HOOK_TEST -u DODOTUX_IN_TEST sh tools/test-hooks.sh 2>&1) && rc=0 || rc=$?
@@ -117,6 +188,10 @@ grep -v ' tools/needles.py$' "$work/source" >"$t/.core/source"
 check
 if [ "$rc" = 1 ] && said "tools/needles.py is in tools/core-files and not pinned"; then ok "a file listed and not pinned: refused"
 else bad "a file listed and not pinned: refused (exit $rc): $out"; fi
+printf '%s' "$(cat "$work/source")" >"$t/.core/source"
+check
+if [ "$rc" = 1 ] && said ".core/source does not end with a newline"; then ok "a pin without its last newline: refused, not read short"
+else bad "a pin without its last newline: refused, not read short (exit $rc): $out"; fi
 sed '1s/.*/source nothing/' "$work/source" >"$t/.core/source"
 check
 if [ "$rc" = 1 ] && said "does not start with 'source <commit>'"; then ok "a pin without its commit: refused"
