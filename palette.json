@@ -129,12 +129,19 @@
     }
   },
   "alpha-decor": {
-    "shadow/33": "the shadow of the active window: nothing is drawn on it",
-    "shadow/22": "the shadow of an inactive window: nothing is drawn on it",
-    "win/80": "the snapping preview: a tint over the windows, its outline (primary) marks it",
-    "win/00": "the end of the waybar attention fade: nothing is left to read",
-    "text/00": "the end of the waybar attention fade: nothing is left to read",
-    "primary/00": "the end of the waybar attention fade: nothing is left to read"
+    "light": {
+      "shadow/33": "the shadow of the active window: nothing is drawn on it",
+      "shadow/22": "the shadow of an inactive window: nothing is drawn on it",
+      "win/80": "the snapping preview: a tint over the windows, its outline (primary) marks it",
+      "win/00": "the end of the waybar attention fade: nothing is left to read",
+      "text/00": "the end of the waybar attention fade: nothing is left to read",
+      "primary/00": "the end of the waybar attention fade: nothing is left to read"
+    },
+    "night": {
+      "shadow/33": "the shadow of the active window: nothing is drawn on it",
+      "shadow/22": "the shadow of an inactive window: nothing is drawn on it",
+      "win/80": "the snapping preview: a tint over the windows, its outline (primary) marks it"
+    }
   },
   "pairs": {
     "light": [

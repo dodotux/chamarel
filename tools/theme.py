@@ -26,12 +26,12 @@ given must hold exactly what the consumer draws and the palette's templates do n
 missing or left over is refused.
 
 With --consumer the palette's own templates are not there to read, and need not be: the check of a
-release here (without --consumer) makes sure that, in each variant, every role and every translucency
-a pair of that variant judges is drawn by the palette's own templates or given, and that nothing given
+release here (without --consumer) makes sure that, in each variant, every role, every translucency
+a pair of that variant judges and every alpha-decor entry of it is drawn by the palette's own templates
+or given, and that nothing given
 is drawn by them. So the consumer's check asks the rest: each given entry is drawn by its templates;
-each translucency they draw in a variant is given in that variant or judged by a pair of it
-(alpha-decor is one list for every variant, so it settles no variant: a translucency only decor judges
-must be given to the consumer); every pair reaches its contrast; every output is fresh. "Used by no
+each translucency they draw in a variant is judged by a pair or an alpha-decor entry of that
+variant; every pair reaches its contrast; every output is fresh. "Used by no
 template" and "drawn by no template" are left to the check of the release. given is written for one
 consumer, Dodotux: it must hold exactly what that consumer draws and the palette does not.
 
@@ -55,7 +55,8 @@ text), "graphic" 3.0 (symbols, borders, focus marks). Every variant has pairs. A
 is a role, or a translucent role over what lies under it: "title-fg/33 over title-on" (a role or
 #RRGGBB under it; an opacity given as 0.9 counts as its nearest /AA, here /E6). A role drawn
 translucent is never judged as if it were solid: every translucent use in a template (role and
-opacity) is judged by a pair over what lies under it, or is listed in "alpha-decor" with the reason
+opacity) is judged by a pair over what lies under it, or is listed in "alpha-decor" under its variant
+with the reason
 nothing has to read on it (a shadow, a fade). A pair or a decor entry no template draws is refused.
 The pairs are a list people keep, not a model of what is drawn on what: the tool checks every pair
 it is given and that each translucency is judged at least once, never that the list is complete
@@ -183,8 +184,10 @@ def check_form(p, errors: list) -> None:
                                               for v in given.values()):
         errors.append("given: each variant is a list of \"role\" or \"role/AA\" as text")
     decor = p.get("alpha-decor", {})
-    if not isinstance(decor, dict) or not all(isinstance(v, str) and v.strip() for v in decor.values()):
-        errors.append("alpha-decor: each entry is \"role/AA\": \"why nothing has to read on it\"")
+    if not isinstance(decor, dict) or not all(
+            isinstance(items, dict) and all(isinstance(why, str) and why.strip() for why in items.values())
+            for items in decor.values()):
+        errors.append("alpha-decor: each variant is an object of \"role/AA\": \"why nothing has to read on it\"")
 
 
 def read_given(palette: dict, roles: dict, errors: list) -> dict:
@@ -273,9 +276,11 @@ def colour(item: str, r: dict) -> tuple:
 def check_pairs(palette: dict, roles: dict, drawn: dict, given: dict, errors: list, whole: bool = True) -> None:
     """whole False (--consumer): drawn holds the consumer's templates alone, so a pair or a decor entry
     they do not draw may be the palette's own; that is left to the check of the release."""
-    # Decor keys in either case, as pair items: the opacity in capitals, as templates are read.
-    decor = {re.sub(r"/([0-9a-f]{2})$", lambda m: "/" + m.group(1).upper(), k): v
-             for k, v in palette.get("alpha-decor", {}).items()}
+    # Per variant, as the pairs: decor keys in either case, as pair items: the opacity in capitals, as
+    # templates are read.
+    decor = {variant: {re.sub(r"/([0-9a-f]{2})$", lambda m: "/" + m.group(1).upper(), k): why
+                       for k, why in items.items()}
+             for variant, items in palette.get("alpha-decor", {}).items()}
     for variant, pairs in palette.get("pairs", {}).items():
         judged = set()
         for fg, bg, kind in pairs:
@@ -291,18 +296,16 @@ def check_pairs(palette: dict, roles: dict, drawn: dict, given: dict, errors: li
         translucent = {g: f"given/{variant}" for g in given[variant] if "/" in g}
         translucent.update(drawn[variant])
         for k, where in sorted(translucent.items()):
-            if k in judged or (k in decor and (whole or k in given[variant])):
-                continue
-            if k in decor:
-                errors.append(f"{where}: {k} is translucent in {variant} and only alpha-decor judges it, which is one"
-                              f" list for every variant: give it to the consumer in {variant}, or judge it by a pair"
-                              f" of {variant}")
-            else:
+            if k not in judged and k not in decor.get(variant, {}):
                 errors.append(f"{where}: {k} is translucent in {variant} and judged by no pair: add a pair"
-                              f" '{k} over <what lies under it>' or list it in alpha-decor with the reason")
-    for k in sorted(decor if whole else ()):
-        if not any(k in drawn[v] or k in given[v] for v in drawn):
-            errors.append(f"alpha-decor: {k} is drawn by no template; remove it")
+                              f" '{k} over <what lies under it>' or list it in alpha-decor/{variant} with the reason")
+    for variant, items in sorted(decor.items()):
+        if variant not in drawn:
+            errors.append(f"alpha-decor/{variant}: no such variant")
+            continue
+        for k in sorted(items if whole else ()):
+            if k not in drawn[variant] and k not in given[variant]:
+                errors.append(f"alpha-decor/{variant}: {k} is drawn by no template of {variant}; remove it")
 
 
 def check_ansi(roles: dict, errors: list) -> None:
