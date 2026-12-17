@@ -38,6 +38,8 @@ put docs/d.md "x"
 commit "none of the theme's paths staged: the check does not run" pass "docs: a document"
 put tools/chamarel-note.txt "x"
 commit "another file of tools/ staged: the check does not run" pass "chore: a note in tools"
+printf '# the tool alone\n' >>tools/theme.py && git add tools/theme.py
+commit "the theme tool alone staged, the theme check fails: refused" fail "chore: the theme tool alone" "the theme check failed"
 git rm -q --ignore-unmatch stale
 git commit -q --no-verify --allow-empty -m "chore: no stale theme"
 put tools/theme-fail "x"
@@ -68,6 +70,13 @@ commit "the release script staged, its tests fail: refused" fail "chore: change 
 put tools/release.sh "#!/bin/sh
 # a release"
 commit "the release script staged, its tests pass: goes through" pass "chore: a release script"
+put stale "x"
+git commit -q --no-verify --allow-empty -m "chore: a stale theme again, past the hook"
+put tools/release.sh "#!/bin/sh
+# a release, again"
+commit "the release script alone staged, the theme stale: the theme check does not run" pass "chore: only the release script"
+git rm -q --ignore-unmatch stale
+git commit -q --no-verify --allow-empty -m "chore: no stale theme again"
 put tools/release-fail "x"
 put palette.json '{"n": 4}'
 commit "the theme staged, not the release script: its tests do not run" pass "chore: another palette"
