@@ -1,3 +1,4 @@
 build/
 /kora/
 /tela/
+__pycache__/
