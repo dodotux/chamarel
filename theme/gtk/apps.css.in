@@ -60,7 +60,7 @@
 headerbar:backdrop, headerbar:backdrop label, headerbar:backdrop image,
 .titlebar:backdrop, .titlebar:backdrop label, .titlebar:backdrop image { color: @@title-fg-off@@; }
 /* The default button of a title bar (a dialog's Open or Save) would take the accent, which is the
-   title bar's own sea by day: it takes a light sea of its own, day and night. */
+   title bar's own colour by day (the ocean): it takes a light sea of its own, day and night. */
 /* adw-gtk3 styles title-bar buttons with stronger selectors; :not(.flat):not(.titlebutton) is
    stronger still, and true: a flat button and the window's own buttons are not ours to recolour. */
 headerbar button.suggested-action:not(.flat):not(.titlebutton),
@@ -81,40 +81,42 @@ headerbar button.suggested-action:not(.flat):not(.titlebutton) label { color: @@
    GTK 3 knows no windowcontrols, GTK 4 no titlebutton: each version takes its own rules; GTK 3
    paints the button's colour over with a stronger rule, so its icon takes its own. */
 headerbar button.titlebutton:not(.appmenu), headerbar button.titlebutton:hover:not(.appmenu),
-headerbar button.titlebutton:active:not(.appmenu), headerbar button.titlebutton:backdrop:not(.appmenu) {
+headerbar button.titlebutton:active:not(.appmenu), headerbar button.titlebutton:backdrop:not(.appmenu),
+headerbar button.titlebutton:backdrop:hover:not(.appmenu), headerbar button.titlebutton:backdrop:active:not(.appmenu) {
   background-color: transparent; box-shadow: none; border-color: transparent; }
-headerbar button.titlebutton.minimize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@min@@ 6.4px, transparent 7px); color: @@btn-fg rgba 0.7@@; }
-headerbar button.titlebutton.minimize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@min-off@@ 6.4px, transparent 7px); color: @@btn-fg-off rgba 0.7@@; }
-headerbar button.titlebutton.minimize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@min@@ 6.4px, transparent 7px); color: @@btn-fg@@; }
+/* The gradient ends in the circle's own colour, see-through: ending in transparent (black, see-through)
+   would darken the edge into a rim. */
+headerbar button.titlebutton.minimize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@min@@ 6.4px, @@min rgba 0@@ 7px); color: @@btn-fg rgba 0.7@@; }
+headerbar button.titlebutton.minimize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@min-off@@ 6.4px, @@min-off rgba 0@@ 7px); color: @@btn-fg-off rgba 0.7@@; }
+headerbar button.titlebutton.minimize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@min@@ 6.4px, @@min rgba 0@@ 7px); color: @@btn-fg@@; }
 headerbar button.titlebutton.minimize:not(.appmenu) image { color: @@btn-fg rgba 0.7@@; }
 headerbar button.titlebutton.minimize:backdrop:not(.appmenu) image { color: @@btn-fg-off rgba 0.7@@; }
 headerbar button.titlebutton.minimize:hover:not(.appmenu) image { color: @@btn-fg@@; }
-headerbar button.titlebutton.maximize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@max@@ 6.4px, transparent 7px); color: @@btn-fg rgba 0.7@@; }
-headerbar button.titlebutton.maximize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@max-off@@ 6.4px, transparent 7px); color: @@btn-fg-off rgba 0.7@@; }
-headerbar button.titlebutton.maximize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@max@@ 6.4px, transparent 7px); color: @@btn-fg@@; }
+headerbar button.titlebutton.maximize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@max@@ 6.4px, @@max rgba 0@@ 7px); color: @@btn-fg rgba 0.7@@; }
+headerbar button.titlebutton.maximize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@max-off@@ 6.4px, @@max-off rgba 0@@ 7px); color: @@btn-fg-off rgba 0.7@@; }
+headerbar button.titlebutton.maximize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, @@max@@ 6.4px, @@max rgba 0@@ 7px); color: @@btn-fg@@; }
 headerbar button.titlebutton.maximize:not(.appmenu) image { color: @@btn-fg rgba 0.7@@; }
 headerbar button.titlebutton.maximize:backdrop:not(.appmenu) image { color: @@btn-fg-off rgba 0.7@@; }
 headerbar button.titlebutton.maximize:hover:not(.appmenu) image { color: @@btn-fg@@; }
-headerbar button.titlebutton.close:not(.appmenu) { background-image: radial-gradient(circle 9px at center, @@close@@ 8.4px, transparent 9px); color: @@btn-fg rgba 0.7@@; }
-headerbar button.titlebutton.close:backdrop:not(.appmenu) { background-image: radial-gradient(circle 9px at center, @@close-off@@ 8.4px, transparent 9px); color: @@btn-fg-off rgba 0.7@@; }
-headerbar button.titlebutton.close:hover:not(.appmenu) { background-image: radial-gradient(circle 9px at center, @@close@@ 8.4px, transparent 9px); color: @@btn-fg@@; }
+headerbar button.titlebutton.close:not(.appmenu) { background-image: radial-gradient(circle 9px at center, @@close@@ 8.4px, @@close rgba 0@@ 9px); color: @@btn-fg rgba 0.7@@; }
+headerbar button.titlebutton.close:backdrop:not(.appmenu) { background-image: radial-gradient(circle 9px at center, @@close-off@@ 8.4px, @@close-off rgba 0@@ 9px); color: @@btn-fg-off rgba 0.7@@; }
+headerbar button.titlebutton.close:hover:not(.appmenu) { background-image: radial-gradient(circle 9px at center, @@close@@ 8.4px, @@close rgba 0@@ 9px); color: @@btn-fg@@; }
 headerbar button.titlebutton.close:not(.appmenu) image { color: @@btn-fg rgba 0.7@@; }
 headerbar button.titlebutton.close:backdrop:not(.appmenu) image { color: @@btn-fg-off rgba 0.7@@; }
 headerbar button.titlebutton.close:hover:not(.appmenu) image { color: @@btn-fg@@; }
 /* GTK 4: the circle is the image's own background, as libadwaita draws one (adw-gtk3 takes the
-   button's away); its size is the icon's and its padding, GTK 4 only, in titlebars4.css. */
-windowcontrols > button.minimize > image, headerbar.default-decoration windowcontrols > button.minimize > image {
-  border-radius: 100%; box-shadow: none; background-image: none;
+   button's away); its size is the icon's and its padding, GTK 4 only, in titlebars4.css. One
+   selector a state, the same strength each, later winning: a stronger base rule (with
+   .default-decoration, as GTK 4's own dialogs have) would keep its colours in every state. */
+windowcontrols > button.minimize > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: @@min@@; color: @@btn-fg rgba 0.7@@; }
 windowcontrols > button.minimize:backdrop > image { background-color: @@min-off@@; color: @@btn-fg-off rgba 0.7@@; }
 windowcontrols > button.minimize:hover > image, windowcontrols > button.minimize:active > image { background-color: @@min@@; color: @@btn-fg@@; }
-windowcontrols > button.maximize > image, headerbar.default-decoration windowcontrols > button.maximize > image {
-  border-radius: 100%; box-shadow: none; background-image: none;
+windowcontrols > button.maximize > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: @@max@@; color: @@btn-fg rgba 0.7@@; }
 windowcontrols > button.maximize:backdrop > image { background-color: @@max-off@@; color: @@btn-fg-off rgba 0.7@@; }
 windowcontrols > button.maximize:hover > image, windowcontrols > button.maximize:active > image { background-color: @@max@@; color: @@btn-fg@@; }
-windowcontrols > button.close > image, headerbar.default-decoration windowcontrols > button.close > image {
-  border-radius: 100%; box-shadow: none; background-image: none;
+windowcontrols > button.close > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: @@close@@; color: @@btn-fg rgba 0.7@@; }
 windowcontrols > button.close:backdrop > image { background-color: @@close-off@@; color: @@btn-fg-off rgba 0.7@@; }
 windowcontrols > button.close:hover > image, windowcontrols > button.close:active > image { background-color: @@close@@; color: @@btn-fg@@; }
@@ -124,7 +126,7 @@ headerbar button.titlebutton.maximize:not(.appmenu) image { -gtk-icon-transform:
 headerbar button.titlebutton.minimize:not(.appmenu) image { -gtk-icon-transform: scale(0.6) translateY(-4px); }
 headerbar button.titlebutton.close:not(.appmenu) image { -gtk-icon-transform: scale(0.7); }
 /* Off (Open before a file is chosen): the same button, faded; WCAG asks no contrast of a control
-   that is off, and adw-gtk3's translucent accent would be sea on the sea bar. */
+   that is off, and adw-gtk3's translucent accent would be the bar's colour on the bar. */
 headerbar button.suggested-action:disabled:not(.flat):not(.titlebutton),
 headerbar button.suggested-action:disabled:backdrop:not(.flat):not(.titlebutton) {
   background-image: none; background-color: @@title-btn@@; color: @@title-btn-fg@@; opacity: 0.55; }
@@ -152,7 +154,7 @@ treeview.view:selected, iconview:selected, .view:selected, list row:selected, fl
 .view:selected:focus, iconview:selected:focus, .view text:selected, iconview text:selected,
 button.toggle:checked, .linked > button:checked, toolbar button:checked {
   background-color: @@sel@@; color: @@sel-fg@@; }
-/* A toggle that is on also gets a thin border of sel-border: the selection by day is a warm sand
+/* A toggle that is on also gets a thin border of sel-border: the selection by day is a light tint
    close to adw-gtk3's buttons, so the one that is on reads from the border, as a sidebar row reads
    from its bar. */
 button.toggle:checked, .linked > button:checked, toolbar button:checked {

@@ -12,8 +12,8 @@ after the island of Mauritius. It installs on its own, on any distribution.
 
 - **GTK 3 and GTK 4**, on top of [adw-gtk3](https://github.com/lassekongo83/adw-gtk3): GTK 3
   programs look like libadwaita ones, and header bars of both are as tall as labwc's title bars.
-- **labwc**: window frames, menus and on-screen displays; the title beside the application's icon, a
-  close button in the hibiscus colour.
+- **labwc**: window frames, menus and on-screen displays; the title beside the application's icon, and
+  three round buttons in the island's colours, as GTK title bars draw them too.
 - **Icons**: [Kora](https://github.com/bikass/kora) with the folders of
   [Tela](https://github.com/vinceliuice/Tela-icon-theme) in the palette's sage, and icons of our own for
   the session and the file manager.
