@@ -416,8 +416,8 @@ def judge_buttons(read):
     # "wbuttons" when each of minimize, maximize and close is a circle of its colour in its state,
     # its symbol is drawn on it in the colour its state wants (the colour inside farthest from the
     # circle's lies on the way to fg at its opacity over the circle, and GTK styles the symbol so),
-    # its edge is not darker than the circle (drawn on white: no rim) and close is wider than the
-    # other two by 3 px or more
+    # its edge lies between the circle's colour and white (drawn on white: no rim of black) and close
+    # is wider than the other two by 3 px or more
     widths = {}
     for cls, (state, circle, (fg, alpha), symbol, edge, got, dark, width) in read.items():
         if circle is None or fg is None:
@@ -428,8 +428,9 @@ def judge_buttons(read):
             return f"nosymboldrawn({cls},{state},{hx(dark)},circle:{hx(got)},want:{hx(fg)}/{alpha})"
         if symbol is None or symbol[0] != fg or abs(symbol[1] - alpha) > 0.01:
             return f"nosymbol({cls},{state},{symbol},want:{hx(fg)}/{alpha})"
-        if edge is None or any(e < c - 4 for e, c in zip(edge, got)):
-            return f"norim({cls},{state},edge:{hx(edge)},circle:{hx(got)})"
+        off, worst = off_white_line(edge, got) if edge else (None, None)
+        if off is None or off > 10:
+            return f"norim({cls},{state},edge:{hx(worst)},off:{off if off is None else round(off)},circle:{hx(got)})"
         widths[cls] = width
     if not all(widths["close"] >= widths[c] + 3 for c in ("minimize", "maximize")):
         return "noclosewider(" + ",".join(f"{c}:{w}" for c, w in widths.items()) + ")"
@@ -455,24 +456,38 @@ def window_buttons(bar):
 
 
 def edge_on_white(b):
-    # the circle's first pixel along its middle row, the button drawn on white: between the circle's
-    # colour and white when its gradient fades in its own colour, darker than both when it fades
-    # through black (a rim)
+    # The circle's edge, the button drawn on white four times over (its fading band, 0.6 px, then
+    # spans pixels whatever the button's width): the pixels along the middle row from the first that
+    # is not white, at most 12 of them (3 px of the button). Faded in its own colour, the edge lies
+    # between the circle's colour and white; faded through black (a rim), it falls off that line,
+    # on a dark circle too, where it can still be lighter than the circle.
     import cairo
     a = b.get_allocation()
-    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, a.width, a.height)
+    k = 4
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, a.width * k, a.height * k)
     cr = cairo.Context(surface)
     cr.set_source_rgb(1, 1, 1)
     cr.paint()
+    cr.scale(k, k)
     b.draw(cr)
     surface.flush()
     data, stride = surface.get_data(), surface.get_stride()
-    y = a.height // 2
-    for x in range(a.width):
-        px = tuple(data[y * stride + 4 * x + i] for i in (2, 1, 0))
-        if px != (255, 255, 255):
-            return px
-    return None
+    y = a.height * k // 2
+    row = [tuple(data[y * stride + 4 * x + i] for i in (2, 1, 0)) for x in range(a.width * k)]
+    start = next((x for x, px in enumerate(row) if px != (255, 255, 255)), None)
+    return None if start is None else row[start:start + 12]
+
+
+def off_white_line(edge, circle):
+    # the edge pixel farthest from the line from the circle's colour to white: (distance, pixel)
+    d = [255 - c for c in circle]
+    dd = sum(v * v for v in d) or 1
+    worst = (-1.0, None)
+    for p in edge:
+        t = min(1, max(0, sum((q - c) * v for q, c, v in zip(p, circle, d)) / dd))
+        off = sum((q - (c + t * v)) ** 2 for q, c, v in zip(p, circle, d)) ** 0.5
+        worst = max(worst, (off, p))
+    return worst
 
 
 def window_gap(bar):
