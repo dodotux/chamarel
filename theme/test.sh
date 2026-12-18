@@ -11,7 +11,7 @@
 #   - the labwc themerc holds no unfilled role and no line labwc cannot read as "key: value";
 #   - every title-bar button labwc looks for is there, at rest and under the pointer, active and
 #     inactive, as well-formed SVG: a circle of its colour (minimize mango, maximize lagoon, close
-#     flamboyant and larger), faded on an inactive window and a step darker under the pointer, with its
+#     flamboyant and larger), faded on an inactive window and a step lighter under the pointer, with its
 #     symbol btn-fg at 0.7 at rest and whole under the pointer (btn-fg-off at 0.7 when inactive), as
 #     the theme's apps.css of the same palette variant names them;
 #   - GTK 3 header bars are 32 px (33 with the bottom border): measured in real windows under
@@ -29,7 +29,7 @@
 #     colour of the state the widget is in;
 #   - the window's buttons of a GTK 3 and a GTK 4 title bar are read by their own shape, drawn alone:
 #     the colour most of each circle has is its colour in its state (faded when the bar is unfocused,
-#     a step darker under the pointer, unfocused too), a symbol is drawn on it in its colour (the
+#     a step lighter under the pointer, unfocused too, a step darker pressed), a symbol is drawn on it in its colour (the
 #     colour inside farthest from the circle's lies on the way to the symbol's colour at its opacity
 #     over the circle, and GTK styles it so: btn-fg at 0.7 at rest, whole under the pointer,
 #     btn-fg-off at 0.7 unfocused), a GTK 3 circle's edge has no rim of black (drawn on white four
@@ -96,8 +96,8 @@ for t in $themes; do
 	# Each button is a circle of its colour with its symbol, as the GTK title bars draw them (the
 	# colours the theme's apps.css names, of the same palette variant as its labwc buttons): at rest the
 	# symbol is btn-fg at 0.7 (B2, as the palette writes 0.7), under the pointer whole on a circle a
-	# step darker (*-hover); an inactive window's circle is faded and its symbol btn-fg-off at 0.7,
-	# its hover the same darker step; close the larger circle; each button 22 px wide in a 22 x 26
+	# step lighter (*-hover); an inactive window's circle is faded and its symbol btn-fg-off at 0.7,
+	# its hover the same lighter step; close the larger circle; each button 22 px wide in a 22 x 26
 	# view box, 2 px apart (centres 24 px apart, as GTK's).
 	rc=0; bad=$(python3 - "/usr/share/themes/$t" <<'EOF'
 import re, sys
@@ -378,6 +378,7 @@ def bar_button(bar, style):
 BUTTONS = {"minimize": ("chamarel_min", "chamarel_min_off"), "maximize": ("chamarel_max", "chamarel_max_off"),
            "close": ("chamarel_close", "chamarel_close_off")}
 HOVER = {"chamarel_min": "chamarel_min_hover", "chamarel_max": "chamarel_max_hover", "chamarel_close": "chamarel_close_hover"}
+PRESS = {"chamarel_min": "chamarel_min_press", "chamarel_max": "chamarel_max_press", "chamarel_close": "chamarel_close_press"}
 
 
 def circle_of(at, w, h):
@@ -414,10 +415,11 @@ def button_wants(widget, flags, on, off, lookup):
     # what a window's button should show in its state: its circle, and its symbol's colour and
     # opacity (btn-fg at 0.7 at rest, whole under the pointer; faded circles and btn-fg-off at 0.7
     # when inactive)
-    state = "hover" if flags & Gtk.StateFlags.PRELIGHT else "backdrop" if flags & Gtk.StateFlags.BACKDROP else "rest"
-    circle = lookup(widget, off if state == "backdrop" else HOVER[on] if state == "hover" else on)
+    state = ("press" if flags & Gtk.StateFlags.ACTIVE else "hover" if flags & Gtk.StateFlags.PRELIGHT
+             else "backdrop" if flags & Gtk.StateFlags.BACKDROP else "rest")
+    circle = lookup(widget, {"backdrop": off, "hover": HOVER[on], "press": PRESS[on]}.get(state, on))
     fg = lookup(widget, "chamarel_btn_fg_off" if state == "backdrop" else "chamarel_btn_fg")
-    return state, circle, (fg, 1.0 if state == "hover" else 0.7)
+    return state, circle, (fg, 1.0 if state in ("hover", "press") else 0.7)
 
 
 def judge_buttons(read):
@@ -605,6 +607,7 @@ def report():
         (places_row, Gtk.StateFlags.ACTIVE, lambda: selection_bar(places_row) if places_row is not None else "norow"),
         (places_buttons, Gtk.StateFlags.BACKDROP | Gtk.StateFlags.PRELIGHT, lambda: window_buttons(places_bar)),
         (places_max, Gtk.StateFlags.PRELIGHT, lambda: window_buttons(places_bar)),
+        (places_max, Gtk.StateFlags.PRELIGHT | Gtk.StateFlags.ACTIVE, lambda: window_buttons(places_bar)),
         (None, None, notify_card),
     ]
 
@@ -641,7 +644,7 @@ GLib.timeout_add(1500, lambda: GLib.timeout_add(200, when_laid_out) and False)
 Gtk.main()
 EOF
 cat > "$run/accent4.py" <<'EOF'
-# Print nineteen words: "accent" when GTK 4 draws a suggested button in the theme's accent colour
+# Print twenty words: "accent" when GTK 4 draws a suggested button in the theme's accent colour
 # (the middle of a button without a label is its background), "hb33" when the window's header bar is
 # 33 px, "centred" when a button in it stands in its middle, "wbuttons" when its window buttons are
 # their round colours with their soft symbols and close is the widest, "text" when an .accent label is in the accent colour
@@ -651,8 +654,8 @@ cat > "$run/accent4.py" <<'EOF'
 # buttons stand 24 px apart, "wbuttons" for the window buttons of a dialog's bar (.default-decoration);
 # then "sel" for a selected row of a navigation sidebar under the pointer and while pressed when it
 # keeps the selection colour (read at its end, away from the label), "wbuttons" for the window buttons
-# of an unfocused bar (faded colours), for all three under the pointer in it and for maximize under
-# the pointer (a step darker, whole symbols), and for the dialog's bar unfocused and under the
+# of an unfocused bar (faded colours), for all three under the pointer in it, for maximize under the
+# pointer (a step lighter, whole symbols) and pressed (a step darker), and for the dialog's bar unfocused and under the
 # pointer in it; else what was drawn. Last, the
 # heights of a button, an entry, a spin button and a subtitle in a menu a header bar opens, by
 # commas, and then of the search entry and a button of the emoji chooser an entry in a bar opens.
@@ -939,6 +942,7 @@ def looked_up(widget, name):
 BUTTONS = {"minimize": ("chamarel_min", "chamarel_min_off"), "maximize": ("chamarel_max", "chamarel_max_off"),
            "close": ("chamarel_close", "chamarel_close_off")}
 HOVER = {"chamarel_min": "chamarel_min_hover", "chamarel_max": "chamarel_max_hover", "chamarel_close": "chamarel_close_hover"}
+PRESS = {"chamarel_min": "chamarel_min_press", "chamarel_max": "chamarel_max_press", "chamarel_close": "chamarel_close_press"}
 
 
 def on_line(p, circle, fg, alpha):
@@ -965,12 +969,13 @@ def window_buttons(bar):
         if image is None:
             return f"no{cls}button"
         flags = b.get_state_flags()
-        state = "hover" if flags & Gtk.StateFlags.PRELIGHT else "backdrop" if flags & Gtk.StateFlags.BACKDROP else "rest"
-        circle = looked_up(b, off if state == "backdrop" else HOVER[on] if state == "hover" else on)
+        state = ("press" if flags & Gtk.StateFlags.ACTIVE else "hover" if flags & Gtk.StateFlags.PRELIGHT
+                 else "backdrop" if flags & Gtk.StateFlags.BACKDROP else "rest")
+        circle = looked_up(b, {"backdrop": off, "hover": HOVER[on], "press": PRESS[on]}.get(state, on))
         fg = looked_up(b, "chamarel_btn_fg_off" if state == "backdrop" else "chamarel_btn_fg")
         if circle is None or fg is None:
             return f"no{cls}colours"
-        alpha = 1.0 if state == "hover" else 0.7
+        alpha = 1.0 if state in ("hover", "press") else 0.7
         c = image.get_color()
         symbol = tuple(round(v * 255) for v in (c.red, c.green, c.blue))
         at, w, h = image_pixels(image)
@@ -1040,6 +1045,7 @@ def report():
         (bar, Gtk.StateFlags.BACKDROP, lambda: window_buttons(bar)),
         (buttons, Gtk.StateFlags.BACKDROP | Gtk.StateFlags.PRELIGHT, lambda: window_buttons(bar)),
         (maximize, Gtk.StateFlags.PRELIGHT, lambda: window_buttons(bar)),
+        (maximize, Gtk.StateFlags.PRELIGHT | Gtk.StateFlags.ACTIVE, lambda: window_buttons(bar)),
         (dbar, Gtk.StateFlags.BACKDROP, lambda: window_buttons(dbar)),
         (dbuttons, Gtk.StateFlags.BACKDROP | Gtk.StateFlags.PRELIGHT, lambda: window_buttons(dbar)),
     ]
@@ -1137,7 +1143,7 @@ case ,$adw_menu,$adw_emoji, in *,,* | *,0,*) echo "no GTK 4 popup measure under 
 for t in $themes; do
 	measure "$t"
 	read -r room shown chooser stacked subtitle close row mark tree places gap toggle wclose wclosed titlebtn titlehover titleactive press \
-		wclosehb whover notify < "$run/$t" || {
+		wclosehb whover wpress notify < "$run/$t" || {
 		echo "$t: no measure of the header bars (labwc exit $rc)"; tail -n 5 "$run/$t.err"; exit 1; }
 	bad=
 	[ "$room" = 33 ] || bad="$bad; a header bar with room for a subtitle is $room px"
@@ -1155,8 +1161,9 @@ for t in $themes; do
 	[ "$gap" = gap24 ] || { echo "$t: the window's buttons of a GTK 3 title bar are not 24 px apart: $gap"; exit 1; }
 	[ "$wclose" = wbuttons ] || { echo "$t: GTK 3 window buttons at rest are off their round colours, soft symbols or sizes: $wclose"; exit 1; }
 	[ "$wclosed" = wbuttons ] || { echo "$t: GTK 3 window buttons of an unfocused window are off their faded colours or symbols: $wclosed"; exit 1; }
-	[ "$wclosehb" = wbuttons ] || { echo "$t: GTK 3 window buttons of an unfocused window under the pointer are off their darker step or whole symbols: $wclosehb"; exit 1; }
+	[ "$wclosehb" = wbuttons ] || { echo "$t: GTK 3 window buttons of an unfocused window under the pointer are off their lighter step or whole symbols: $wclosehb"; exit 1; }
 	[ "$whover" = wbuttons ] || { echo "$t: GTK 3 window buttons with maximize under the pointer are off: $whover"; exit 1; }
+	[ "$wpress" = wbuttons ] || { echo "$t: GTK 3 window buttons with maximize pressed are off its darker step or whole symbol: $wpress"; exit 1; }
 	[ "$titlebtn" = titlebtn ] || { echo "$t: the default button of a title bar is off the theme's title-btn: $titlebtn"; exit 1; }
 	[ "$titlehover" = titlehover ] || { echo "$t: the default button of a title bar under the pointer is off title-btn-hover: $titlehover"; exit 1; }
 	[ "$titleactive" = titleactive ] || { echo "$t: the default button of a title bar pressed is off title-btn-active: $titleactive"; exit 1; }
@@ -1164,17 +1171,18 @@ for t in $themes; do
 	if [ "$notify" = notify ]; then echo "PASS $t: notification card"
 	else echo "FAIL $t: notification card: not the shell's surface and text, or its first action does not stand out: $notify"; exit 1; fi
 	read -r accent hb4 centred4 wclose4 text4 bars4 middle4 subin4 gap4 dwclose4 hover4 press4 wclosed4 wclosehb4 whover4 \
-		dwclosed4 dwclosehb4 menu4 emoji4 \
+		wpress4 dwclosed4 dwclosehb4 menu4 emoji4 \
 		< "$run/$t.4" || { echo "$t: no GTK 4 measure"; tail -n 5 "$run/$t.4.err"; exit 1; }
 	[ "$bars4" = bars ] || { echo "$t: a GTK 4 header bar with something else in it is not 33 px: $bars4"; exit 1; }
 	[ "$middle4" = middle ] || { echo "$t: something in a GTK 4 title bar is not in its middle: $middle4"; exit 1; }
 	[ "$subin4" = subin ] || { echo "$t: a subtitle in a GTK 4 title bar is not whole inside it: $subin4"; exit 1; }
 	[ "$gap4" = gap24 ] || { echo "$t: the window's buttons of a GTK 4 title bar are not 24 px apart: $gap4"; exit 1; }
-	[ "$wclosehb4" = wbuttons ] || { echo "$t: GTK 4 window buttons of an unfocused window under the pointer are off their darker step or whole symbols: $wclosehb4"; exit 1; }
+	[ "$wclosehb4" = wbuttons ] || { echo "$t: GTK 4 window buttons of an unfocused window under the pointer are off their lighter step or whole symbols: $wclosehb4"; exit 1; }
 	[ "$whover4" = wbuttons ] || { echo "$t: GTK 4 window buttons with maximize under the pointer are off: $whover4"; exit 1; }
+	[ "$wpress4" = wbuttons ] || { echo "$t: GTK 4 window buttons with maximize pressed are off its darker step or whole symbol: $wpress4"; exit 1; }
 	[ "$dwclose4" = wbuttons ] || { echo "$t: GTK 4 window buttons of a dialog's bar (.default-decoration) at rest are off: $dwclose4"; exit 1; }
 	[ "$dwclosed4" = wbuttons ] || { echo "$t: GTK 4 window buttons of an unfocused dialog's bar (.default-decoration) do not fade: $dwclosed4"; exit 1; }
-	[ "$dwclosehb4" = wbuttons ] || { echo "$t: GTK 4 window buttons of an unfocused dialog's bar under the pointer are off their darker step or whole symbols: $dwclosehb4"; exit 1; }
+	[ "$dwclosehb4" = wbuttons ] || { echo "$t: GTK 4 window buttons of an unfocused dialog's bar under the pointer are off their lighter step or whole symbols: $dwclosehb4"; exit 1; }
 	read -r chooser4 < "$run/$t.c" || { echo "$t: no measure of GTK 4's file chooser"; tail -n 5 "$run/$t.c.err"; exit 1; }
 	[ "$chooser4" = 33 ] || { echo "$t: the header bar of GTK 4's file chooser is $chooser4 px, not 33"; exit 1; }
 	case ,$menu4,$emoji4, in *,,* | *,0,*) echo "$t: a menu a GTK 4 title bar opens or its emoji chooser did not open: '$menu4' '$emoji4'"; exit 1 ;; esac

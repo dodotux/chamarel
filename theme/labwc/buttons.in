@@ -2,8 +2,8 @@
 # Three round buttons in the island's colours: minimize mango, maximize lagoon, close flamboyant and a
 # little larger. The symbol is always there, softer at rest (btn-fg at 0.7) and whole under the pointer.
 # On an inactive window the colours fade, not to grey: each is mixed with the inactive title bar
-# (min-off, max-off, close-off). Under the pointer each circle turns a step darker: min-hover,
-# max-hover, close-hover, on an inactive window too, and its symbol whole. Each button is 22 px wide
+# (min-off, max-off, close-off). Under the pointer each circle lights up a step: min-hover,
+# max-hover, close-hover, on an inactive window too (labwc has no pressed state), and its symbol whole. Each button is 22 px wide
 # (window.button.width), 24 px apart with the spacing, as GTK's; labwc draws its own hover overlay only
 # for a button without a hover file, so these have none.
 @file iconify-active.svg
