@@ -9,7 +9,11 @@
 #   - GTK 3 and GTK 4 load each theme's CSS, adw-gtk3 under it included, without a parsing error:
 #     GTK skips what it cannot parse in silence, and the theme just looks wrong;
 #   - the labwc themerc holds no unfilled role and no line labwc cannot read as "key: value";
-#   - every title-bar button labwc looks for is there, active and inactive, as well-formed SVG;
+#   - every title-bar button labwc looks for is there, at rest and under the pointer, active and
+#     inactive, as well-formed SVG: a circle of its colour (minimize mango, maximize lagoon, close
+#     flamboyant and larger), faded on an inactive window and whole again under the pointer, with its
+#     symbol btn-fg at 0.7 at rest and whole under the pointer (btn-fg-off at 0.7 when inactive), as
+#     the theme's apps.css of the same palette variant names them;
 #   - GTK 3 header bars are 32 px (33 with the bottom border): measured in real windows under
 #     Labwc (Debian's, headless): one with a button, a search entry and room for a subtitle, one
 #     with a subtitle shown, the file chooser's and one in a stack that is its window's title bar
@@ -23,10 +27,14 @@
 #     order of showing did not make the places window active), so a selected row under the pointer
 #     in a focused GTK 3 window is read, not measured; checks whose rules differ by focus expect the
 #     colour of the state the widget is in;
-#   - the close button of a GTK 3 title bar is the theme's close colour with a cross of close-fg,
-#     faint (faint-fg) when its window is not focused, the hibiscus (close-hover-fg) under the pointer
-#     even then; maximize under the pointer is a circle of its own symbol's colour at 15 %; the window's
-#     buttons stand 24 px apart, centre to centre (the session's layout, minimize, maximize, close);
+#   - the window's buttons of a GTK 3 and a GTK 4 title bar are read by their own shape, drawn alone:
+#     the colour most of each circle has is its colour in its state (faded when the bar is unfocused,
+#     whole under the pointer even then), a symbol is drawn on it (a colour inside set apart from
+#     the circle's, darker or lighter), in the
+#     colour and opacity GTK styles it with (btn-fg at 0.7 at rest, whole under the pointer,
+#     btn-fg-off at 0.7 unfocused; a symbol scaled to its circle is smoothed, no pixel of it whole, so
+#     its colour is read from its style), close is wider than the other two by 3 px or more; they
+#     stand 24 px apart, centre to centre (the session's layout, minimize, maximize, close);
 #   - a button in a GTK 4 title bar stands in its middle, as far from the top as from the bottom (GTK 3's
 #     4 px above and below is read, not measured: the test's header bars place a button in the middle
 #     with or without them);
@@ -46,10 +54,7 @@
 #     each control and the close button stands in its
 #     middle; a button, an entry, a spin button and a subtitle in a menu the bar opens, and the search
 #     entry and a button of the emoji chooser an entry in the bar opens, are as tall as under adw-gtk3
-#     alone (and both opened); the
-#     close button is the theme's close with a cross of close-fg (faint unfocused, the hibiscus
-#     under the pointer even then), maximize under the pointer a circle of its own symbol's colour at
-#     15 %, the window's buttons 24 px apart centre to centre; it draws a
+#     alone (and both opened); the window's buttons are read as GTK 3's (above); it draws a
 #     suggested button in the theme's accent, not in libadwaita's blue, accent text
 #     (an .accent label) in the theme's accent, not darkened, and a selected navigation-sidebar row
 #     in the selection colour under the pointer and while pressed. Accent text in a title bar is
@@ -80,7 +85,7 @@ done
 
 echo "buttons"
 for t in $themes; do
-	for b in close close_hover iconify max max_toggled; do
+	for b in close close_hover iconify iconify_hover max max_hover max_toggled max_toggled_hover; do
 		for s in active inactive; do
 			f=/usr/share/themes/$t/labwc/$b-$s.svg
 			[ -s "$f" ] || { echo "$t: missing button $b-$s.svg"; exit 1; }
@@ -88,6 +93,36 @@ for t in $themes; do
 			! grep -q '@@' "$f" || { echo "$t: $b-$s.svg has an unfilled role"; exit 1; }
 		done
 	done
+	# Each button is a circle of its colour with its symbol, as the GTK title bars draw them (the
+	# colours the theme's apps.css names, of the same palette variant as its labwc buttons): at rest the
+	# symbol is btn-fg at 0.7 (B2, as the palette writes 0.7), under the pointer whole; an inactive
+	# window's circle is faded and its symbol btn-fg-off at 0.7, its hover the whole colours again;
+	# close the larger circle.
+	rc=0; bad=$(python3 - "/usr/share/themes/$t" <<'EOF'
+import re, sys
+import xml.etree.ElementTree as ET
+d = sys.argv[1]
+named = dict(re.findall(r"@define-color (chamarel_[a-z_]+) (#[0-9A-Fa-f]{6});", open(d + "/gtk-3.0/apps.css").read()))
+c = lambda n: named.get("chamarel_" + n, "?").upper()
+want_r = {"iconify": "7", "max": "7", "max_toggled": "7", "close": "9"}
+role = {"iconify": "min", "max": "max", "max_toggled": "max", "close": "close"}
+bad = []
+for b, r in want_r.items():
+    for s, fill, stroke in (("active", c(role[b]), c("btn_fg") + "B2"), ("hover-active", c(role[b]), c("btn_fg")),
+                            ("inactive", c(role[b] + "_off"), c("btn_fg_off") + "B2"), ("hover-inactive", c(role[b]), c("btn_fg"))):
+        name = f"{b}_hover-{s[6:]}" if s.startswith("hover") else f"{b}-{s}"
+        root = ET.parse(f"{d}/labwc/{name}.svg").getroot()
+        circles = [e for e in root.iter() if e.tag.endswith("circle")]
+        strokes = {e.get("stroke", "").upper() for e in root.iter() if e.get("stroke")}
+        if len(circles) != 1 or circles[0].get("fill", "").upper() != fill or circles[0].get("r") != r:
+            bad.append(f"{name}: circle {[(e.get('fill'), e.get('r')) for e in circles]}, want {fill} r {r}")
+        if strokes != {stroke}:
+            bad.append(f"{name}: symbol {sorted(strokes)}, want {stroke}")
+print("; ".join(bad))
+EOF
+) || rc=$?
+	[ "$rc" = 0 ] || { echo "$t: could not read its labwc buttons"; exit 2; }
+	[ -z "$bad" ] || { echo "$t: labwc buttons off the theme's round buttons: $bad"; exit 1; }
 done
 
 echo "gtk"
@@ -333,41 +368,74 @@ def bar_button(bar, style):
     return found[0] if found else None
 
 
-def window_close(bar):
-    # "wclose" when the bar's close button is a circle of the theme's close colour with a cross of
-    # close-fg; faint with faint-fg in an unfocused window; the hibiscus with close-hover-fg under the
-    # pointer, unfocused too (the colours expected follow the button's own state). The circle is read
-    # 4 px in from its start at half its height, away from the cross; the cross at the middle.
-    b = bar_button(bar, "close")
-    if b is None:
-        return "noclosebutton"
-    flags = b.get_state_flags()
+BUTTONS = {"minimize": ("chamarel_min", "chamarel_min_off"), "maximize": ("chamarel_max", "chamarel_max_off"),
+           "close": ("chamarel_close", "chamarel_close_off")}
+
+
+def circle_of(at, w, h):
+    # A round button drawn on black, read by its own shape, not at points: (the colour most of its
+    # circle has, the colour inside it farthest from that - where its symbol is drawn, darker or
+    # lighter -, the circle's width along its middle row). Only pixels well inside the circle count,
+    # away from its smoothed edge.
+    cx, cy = w / 2, h / 2
+    row = [x for x in range(w) if any(at(x, h // 2))]
+    width = row[-1] - row[0] + 1 if row else 0
+    r = width / 2 - 1.5
+    inside = [at(x, y) for y in range(h) for x in range(w) if (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r]
+    if not inside:
+        return None, None, width
+    common = max(set(inside), key=inside.count)
+    return common, max(inside, key=lambda p: sum(abs(a - b) for a, b in zip(p, common))), width
+
+
+def button_wants(widget, flags, on, off, lookup):
+    # what a window's button should show in its state: its circle, and its symbol's colour and
+    # opacity (btn-fg at 0.7 at rest, whole under the pointer; faded circles and btn-fg-off at 0.7
+    # when inactive)
     state = "hover" if flags & Gtk.StateFlags.PRELIGHT else "backdrop" if flags & Gtk.StateFlags.BACKDROP else "rest"
-    circle, cross = {"hover": ("chamarel_close_hover", "chamarel_close_hover_fg"),
-                     "backdrop": ("chamarel_faint", "chamarel_faint_fg"),
-                     "rest": ("chamarel_close", "chamarel_close_fg")}[state]
-    a = b.get_allocation()
-    at = pixels(b)
-    px, want = at(4, a.height // 2), named(b, circle)
-    if px != want:
-        return f"nowclose({hx(px)},want:{hx(want)},{state})"
-    px, want = at(a.width // 2, a.height // 2), named(b, cross)
-    return "wclose" if px == want else f"nowcross({hx(px)},want:{hx(want)},{state})"
+    circle = lookup(widget, off if state == "backdrop" else on)
+    fg = lookup(widget, "chamarel_btn_fg_off" if state == "backdrop" else "chamarel_btn_fg")
+    return state, circle, (fg, 1.0 if state == "hover" else 0.7)
 
 
-def window_hover(bar):
-    # "whover" when maximize under the pointer is a circle of its own symbol's colour at 15 %: drawn
-    # on black, the circle reads as that colour times 0.15 (within 2), 2 px in from its start (the
-    # symbol's square starts 5 px in)
-    b = bar_button(bar, "maximize")
-    if b is None:
-        return "nomaxbutton"
-    sc = b.get_style_context()
-    c = sc.get_color(sc.get_state())
-    want = tuple(round(v * c.alpha * 0.15 * 255) for v in (c.red, c.green, c.blue))
-    px = pixels(b)(2, b.get_allocation().height // 2)
-    near = all(abs(p - w) <= 2 for p, w in zip(px, want))
-    return "whover" if near and any(px) else f"nowhover({hx(px)},want:{hx(want)})"
+def judge_buttons(read):
+    # "wbuttons" when each of minimize, maximize and close is a circle of its colour in its state,
+    # its symbol is drawn on it (a colour inside differs from the circle's by 40 or more, summed over
+    # red, green and blue) in the colour and opacity its state wants (as GTK styles the symbol: a symbol scaled to
+    # its circle is smoothed, no pixel of it whole, so its colour is read from its style, not from
+    # pixels), and close is wider than the other two by 3 px or more
+    widths = {}
+    for cls, (state, circle, (fg, alpha), symbol, got, dark, width) in read.items():
+        if circle is None or fg is None:
+            return f"no{cls}colours"
+        if got != circle:
+            return f"nocircle({cls},{state},{hx(got)},want:{hx(circle)})"
+        if dark is None or sum(abs(a - b) for a, b in zip(dark, got)) < 40:
+            return f"nosymboldrawn({cls},{state},{hx(dark)},circle:{hx(got)})"
+        if symbol is None or symbol[0] != fg or abs(symbol[1] - alpha) > 0.01:
+            return f"nosymbol({cls},{state},{symbol},want:{hx(fg)}/{alpha})"
+        widths[cls] = width
+    if not all(widths["close"] >= widths[c] + 3 for c in ("minimize", "maximize")):
+        return "noclosewider(" + ",".join(f"{c}:{w}" for c, w in widths.items()) + ")"
+    return "wbuttons"
+
+
+def window_buttons(bar):
+    read = {}
+    for cls, (on, off) in BUTTONS.items():
+        b = bar_button(bar, cls)
+        if b is None:
+            return f"no{cls}button"
+        state, circle, wanted = button_wants(b, b.get_state_flags(), on, off, named)
+        image = b.get_child()
+        symbol = None
+        if isinstance(image, Gtk.Image):
+            sc = image.get_style_context()
+            c = sc.get_color(sc.get_state())
+            symbol = (tuple(round(v * 255) for v in (c.red, c.green, c.blue)), c.alpha)
+        a = b.get_allocation()
+        read[cls] = (state, circle, wanted, symbol) + circle_of(pixels(b), a.width, a.height)
+    return judge_buttons(read)
 
 
 def window_gap(bar):
@@ -469,14 +537,14 @@ def report():
     places_close = bar_button(places_bar, "close")
     places_max = bar_button(places_bar, "maximize")
     steps = [
-        (None, None, lambda: window_close(places_bar)),
-        (places_close, Gtk.StateFlags.BACKDROP, lambda: window_close(places_bar)),
+        (None, None, lambda: window_buttons(places_bar)),
+        (places_bar, Gtk.StateFlags.BACKDROP, lambda: window_buttons(places_bar)),
         (None, None, lambda: title_button(open_button, "chamarel_title_btn", "titlebtn", label=True)),
         (open_button, Gtk.StateFlags.PRELIGHT, lambda: title_button(open_button, "chamarel_title_btn_hover", "titlehover", label=True)),
         (open_button, Gtk.StateFlags.ACTIVE, lambda: title_button(open_button, "chamarel_title_btn_active", "titleactive", label=True)),
         (places_row, Gtk.StateFlags.ACTIVE, lambda: selection_bar(places_row) if places_row is not None else "norow"),
-        (places_close, Gtk.StateFlags.BACKDROP | Gtk.StateFlags.PRELIGHT, lambda: window_close(places_bar)),
-        (places_max, Gtk.StateFlags.PRELIGHT, lambda: window_hover(places_bar)),
+        (places_close, Gtk.StateFlags.BACKDROP | Gtk.StateFlags.PRELIGHT, lambda: window_buttons(places_bar)),
+        (places_max, Gtk.StateFlags.PRELIGHT, lambda: window_buttons(places_bar)),
         (None, None, notify_card),
     ]
 
@@ -512,16 +580,16 @@ EOF
 cat > "$run/accent4.py" <<'EOF'
 # Print sixteen words: "accent" when GTK 4 draws a suggested button in the theme's accent colour
 # (the middle of a button without a label is its background), "hb33" when the window's header bar is
-# 33 px, "centred" when a button in it stands in its middle, "wclose" when its close button's circle
-# is the theme's close (or faint, unfocused), "text" when an .accent label is in the accent colour
+# 33 px, "centred" when a button in it stands in its middle, "wbuttons" when its window buttons are
+# their round colours with their soft symbols and close is the widest, "text" when an .accent label is in the accent colour
 # (the middle of a large "I", inside its stem), "bars" when the header bars of more windows, each
 # with something else in it, are 33 px, "middle" when those things and the close button stand in
 # their bars' middle, "subin" when a subtitle's glyphs lie inside its bar, "gap24" when the window's
-# buttons stand 24 px apart, "wcross" when the close button's cross is close-fg; then "sel" for a
+# buttons stand 24 px apart; then "sel" for a
 # selected row of a navigation sidebar under the pointer and while pressed when it keeps the
-# selection colour (read at its end, away from the label), "wclose" for the close button as in an
-# unfocused window (faint), and as in one under the pointer (the hibiscus), "whover" for maximize
-# under the pointer (a circle of its symbol's colour at 15 %); else what was drawn. Last, the
+# selection colour (read at its end, away from the label), "wbuttons" for the window buttons of an
+# unfocused bar (faded colours), for its close under the pointer and for maximize under the pointer
+# (whole colours, whole symbols); else what was drawn. Last, the
 # heights of a button, an entry, a spin button and a subtitle in a menu a header bar opens, by
 # commas, and then of the search entry and a button of the emoji chooser an entry in a bar opens.
 import gi
@@ -776,25 +844,69 @@ def gap24(bar):
     return "gap24" if all(g == 24 for g in gaps) else "nogap(" + ",".join(map(str, gaps)) + ")"
 
 
-def whover(button):
-    # maximize under the pointer: its image is a circle of the image's own colour at 15 % (alpha 38
-    # of 255), read 3 px in from its start at half its height, premultiplied as drawn (a colour taken
-    # back from alpha 38 can be 3 off) and so within 1: each channel then only runs from 0 to 38
-    image = button.get_first_child()
-    w, h = image.get_width(), image.get_height()
+def image_pixels(image):
+    # an image drawn alone at its own size, its padding and background included (get_width() is its
+    # content box only: drawn at that size the whole image would be scaled down), transparent around
+    # it: (a function of (x, y) giving its colour, black where nothing is drawn, as GTK 3's are read
+    # on black; width; height)
+    paintable = Gtk.WidgetPaintable.new(image)
+    w, h = paintable.get_intrinsic_width(), paintable.get_intrinsic_height()
     snapshot = Gtk.Snapshot()
-    Gtk.WidgetPaintable.new(image).snapshot(snapshot, w, h)
+    paintable.snapshot(snapshot, w, h)
     texture = image.get_native().get_renderer().render_texture(snapshot.to_node(), Graphene.Rect().init(0, 0, w, h))
     down = Gdk.TextureDownloader.new(texture)
-    down.set_format(Gdk.MemoryFormat.R8G8B8A8_PREMULTIPLIED)
+    down.set_format(Gdk.MemoryFormat.R8G8B8A8)
     data, stride = down.download_bytes()
-    at = (h // 2) * stride + 4 * 3
-    px = tuple(data.get_data()[at:at + 4])
-    c = image.get_color()
-    a = c.alpha * 0.15
-    want = tuple(round(v * a * 255) for v in (c.red, c.green, c.blue)) + (round(a * 255),)
-    near = all(abs(p - q) <= 1 for p, q in zip(px, want))
-    return "whover" if near else "nowhover(%02X%02X%02X/%d,want:%02X%02X%02X/%d)" % (px + want)
+    data = data.get_data()
+    return (lambda x, y: tuple(data[y * stride + 4 * x + i] for i in range(3)) if data[y * stride + 4 * x + 3] else (0, 0, 0)), w, h
+
+
+def looked_up(widget, name):
+    found, c = widget.get_style_context().lookup_color(name)
+    return tuple(round(v * 255) for v in (c.red, c.green, c.blue)) if found else None
+
+
+BUTTONS = {"minimize": ("chamarel_min", "chamarel_min_off"), "maximize": ("chamarel_max", "chamarel_max_off"),
+           "close": ("chamarel_close", "chamarel_close_off")}
+
+
+def window_buttons(bar):
+    # as GTK 3's (bars.py): each button's image is its circle with its symbol, close the widest
+    read = {}
+    for cls, (on, off) in BUTTONS.items():
+        b = find_style(bar, cls)
+        image = b.get_first_child() if b is not None else None
+        if image is None:
+            return f"no{cls}button"
+        flags = b.get_state_flags()
+        state = "hover" if flags & Gtk.StateFlags.PRELIGHT else "backdrop" if flags & Gtk.StateFlags.BACKDROP else "rest"
+        circle = looked_up(b, off if state == "backdrop" else on)
+        fg = looked_up(b, "chamarel_btn_fg_off" if state == "backdrop" else "chamarel_btn_fg")
+        if circle is None or fg is None:
+            return f"no{cls}colours"
+        alpha = 1.0 if state == "hover" else 0.7
+        c = image.get_color()
+        symbol = tuple(round(v * 255) for v in (c.red, c.green, c.blue))
+        at, w, h = image_pixels(image)
+        cx, cy = w / 2, h / 2
+        row = [x for x in range(w) if any(at(x, h // 2))]
+        width = row[-1] - row[0] + 1 if row else 0
+        r = width / 2 - 1.5
+        inside = [at(x, y) for y in range(h) for x in range(w) if (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r]
+        if not inside:
+            return f"nocircle({cls},{state},empty)"
+        got = max(set(inside), key=inside.count)
+        dark = max(inside, key=lambda p: sum(abs(a - b) for a, b in zip(p, got)))
+        if got != circle:
+            return "nocircle(%s,%s,%02X%02X%02X,want:%02X%02X%02X)" % ((cls, state) + got + circle)
+        if sum(abs(a - b) for a, b in zip(dark, got)) < 40:
+            return "nosymboldrawn(%s,%s,%02X%02X%02X,circle:%02X%02X%02X)" % ((cls, state) + dark + got)
+        if symbol != fg or abs(c.alpha - alpha) > 0.01:
+            return "nosymbol(%s,%s,%02X%02X%02X/%.2f,want:%02X%02X%02X/%.2f)" % ((cls, state) + symbol + (c.alpha,) + fg + (alpha,))
+        read[cls] = width
+    if not all(read["close"] >= read[c] + 3 for c in ("minimize", "maximize")):
+        return "noclosewider(" + ",".join(f"{c}:{w}" for c, w in read.items()) + ")"
+    return "wbuttons"
 
 
 def find_css(widget, name):
@@ -829,10 +941,9 @@ def report():
     out = [drawn(button, lambda w: w // 2, "accent_bg_color", "accent"),
            "hb33" if bar.get_height() == 33 else f"nohb33({bar.get_height()})",
            centred4(bar, bar_open),
-           drawn(image, lambda w: 3, "chamarel_faint" if backdrop else "chamarel_close", "wclose") if image else "noclosebutton",
+           window_buttons(bar),
            drawn(label, lambda w: w // 2, "accent_color", "text"),
-           bars33(), middle(), subin(), gap24(bar),
-           drawn(image, lambda w: w // 2, "chamarel_faint_fg" if backdrop else "chamarel_close_fg", "wcross") if image else "noclosebutton"]
+           bars33(), middle(), subin(), gap24(bar)]
     # The row under the pointer, then pressed: each state is set, then drawn on a later frame,
     # when GTK has restyled the row.
     # then the close button as in an unfocused window, and under the pointer in one; maximize under
@@ -842,10 +953,9 @@ def report():
     steps = [
         (row, Gtk.StateFlags.PRELIGHT, lambda: drawn(row, lambda w: w - 8, "theme_selected_bg_color", "sel")),
         (row, Gtk.StateFlags.ACTIVE, lambda: drawn(row, lambda w: w - 8, "theme_selected_bg_color", "sel")),
-        (close, Gtk.StateFlags.BACKDROP, lambda: drawn(image, lambda w: 3, "chamarel_faint", "wclose") if image else "noclosebutton"),
-        (close, Gtk.StateFlags.BACKDROP | Gtk.StateFlags.PRELIGHT,
-         lambda: drawn(image, lambda w: 3, "chamarel_close_hover", "wclose") if image else "noclosebutton"),
-        (maximize, Gtk.StateFlags.PRELIGHT, lambda: whover(maximize) if maximize else "nomaxbutton"),
+        (bar, Gtk.StateFlags.BACKDROP, lambda: window_buttons(bar)),
+        (close, Gtk.StateFlags.BACKDROP | Gtk.StateFlags.PRELIGHT, lambda: window_buttons(bar)),
+        (maximize, Gtk.StateFlags.PRELIGHT, lambda: window_buttons(bar)),
     ]
 
     def in_state():
@@ -955,25 +1065,24 @@ for t in $themes; do
 	[ "$places" = bar ] || { echo "$t: a selected row of the places sidebar has no straight 3 px bar at its start: $places"; exit 1; }
 	[ "$toggle" = toggle ] || { echo "$t: a toggle that is on has no border of sel-border around the selection colour: $toggle"; exit 1; }
 	[ "$gap" = gap24 ] || { echo "$t: the window's buttons of a GTK 3 title bar are not 24 px apart: $gap"; exit 1; }
-	[ "$wclose" = wclose ] || { echo "$t: the close button of a GTK 3 title bar is off the theme's close (or faint) and its cross: $wclose"; exit 1; }
-	[ "$wclosed" = wclose ] || { echo "$t: the close button of an unfocused GTK 3 window is off the theme's faint: $wclosed"; exit 1; }
-	[ "$wclosehb" = wclose ] || { echo "$t: the close button of an unfocused GTK 3 window under the pointer is off close-hover: $wclosehb"; exit 1; }
-	[ "$whover" = whover ] || { echo "$t: GTK 3 maximize under the pointer is no circle of its symbol's colour at 15 %: $whover"; exit 1; }
+	[ "$wclose" = wbuttons ] || { echo "$t: the window's buttons of a GTK 3 title bar are not their round colours with their soft symbols, close the widest: $wclose"; exit 1; }
+	[ "$wclosed" = wbuttons ] || { echo "$t: the window's buttons of an unfocused GTK 3 window are not their faded colours with their symbols: $wclosed"; exit 1; }
+	[ "$wclosehb" = wbuttons ] || { echo "$t: close of an unfocused GTK 3 window under the pointer is not its whole colour with its whole symbol: $wclosehb"; exit 1; }
+	[ "$whover" = wbuttons ] || { echo "$t: GTK 3 maximize under the pointer is not its whole colour with its whole symbol: $whover"; exit 1; }
 	[ "$titlebtn" = titlebtn ] || { echo "$t: the default button of a title bar is off the theme's title-btn: $titlebtn"; exit 1; }
 	[ "$titlehover" = titlehover ] || { echo "$t: the default button of a title bar under the pointer is off title-btn-hover: $titlehover"; exit 1; }
 	[ "$titleactive" = titleactive ] || { echo "$t: the default button of a title bar pressed is off title-btn-active: $titleactive"; exit 1; }
 	[ "$press" = bar ] || { echo "$t: a selected places row while pressed loses its bar or colour: $press"; exit 1; }
 	if [ "$notify" = notify ]; then echo "PASS $t: notification card"
 	else echo "FAIL $t: notification card: not the shell's surface and text, or its first action does not stand out: $notify"; exit 1; fi
-	read -r accent hb4 centred4 wclose4 text4 bars4 middle4 subin4 gap4 wcross4 hover4 press4 wclosed4 wclosehb4 whover4 menu4 emoji4 \
+	read -r accent hb4 centred4 wclose4 text4 bars4 middle4 subin4 gap4 hover4 press4 wclosed4 wclosehb4 whover4 menu4 emoji4 \
 		< "$run/$t.4" || { echo "$t: no GTK 4 measure"; tail -n 5 "$run/$t.4.err"; exit 1; }
 	[ "$bars4" = bars ] || { echo "$t: a GTK 4 header bar with something else in it is not 33 px: $bars4"; exit 1; }
 	[ "$middle4" = middle ] || { echo "$t: something in a GTK 4 title bar is not in its middle: $middle4"; exit 1; }
 	[ "$subin4" = subin ] || { echo "$t: a subtitle in a GTK 4 title bar is not whole inside it: $subin4"; exit 1; }
 	[ "$gap4" = gap24 ] || { echo "$t: the window's buttons of a GTK 4 title bar are not 24 px apart: $gap4"; exit 1; }
-	[ "$wcross4" = wcross ] || { echo "$t: GTK 4's close button has no cross of close-fg (or faint-fg): $wcross4"; exit 1; }
-	[ "$wclosehb4" = wclose ] || { echo "$t: GTK 4's close button in an unfocused window under the pointer is off close-hover: $wclosehb4"; exit 1; }
-	[ "$whover4" = whover ] || { echo "$t: GTK 4 maximize under the pointer is no circle of its symbol's colour at 15 %: $whover4"; exit 1; }
+	[ "$wclosehb4" = wbuttons ] || { echo "$t: GTK 4 close of an unfocused window under the pointer is not its whole colour with its whole symbol: $wclosehb4"; exit 1; }
+	[ "$whover4" = wbuttons ] || { echo "$t: GTK 4 maximize under the pointer is not its whole colour with its whole symbol: $whover4"; exit 1; }
 	read -r chooser4 < "$run/$t.c" || { echo "$t: no measure of GTK 4's file chooser"; tail -n 5 "$run/$t.c.err"; exit 1; }
 	[ "$chooser4" = 33 ] || { echo "$t: the header bar of GTK 4's file chooser is $chooser4 px, not 33"; exit 1; }
 	case ,$menu4,$emoji4, in *,,* | *,0,*) echo "$t: a menu a GTK 4 title bar opens or its emoji chooser did not open: '$menu4' '$emoji4'"; exit 1 ;; esac
@@ -984,10 +1093,10 @@ for t in $themes; do
 	[ "$accent" = accent ] || { echo "$t: GTK 4 draws a suggested button off the theme's accent: $accent"; exit 1; }
 	[ "$hb4" = hb33 ] || { echo "$t: a GTK 4 header bar is not 33 px (32 and the bottom line, as GTK 3's): $hb4"; exit 1; }
 	[ "$centred4" = centred ] || { echo "$t: a button of a GTK 4 title bar is not in its middle: $centred4"; exit 1; }
-	[ "$wclose4" = wclose ] || { echo "$t: GTK 4's close button is off the theme's close (or faint): $wclose4"; exit 1; }
+	[ "$wclose4" = wbuttons ] || { echo "$t: GTK 4's window buttons are not their round colours with their soft symbols, close the widest: $wclose4"; exit 1; }
 	[ "$text4" = text ] || { echo "$t: GTK 4 draws accent text off the theme's accent: $text4"; exit 1; }
 	[ "$hover4" = sel ] || { echo "$t: GTK 4: a selected sidebar row under the pointer loses its colour: $hover4"; exit 1; }
-	[ "$wclosed4" = wclose ] || { echo "$t: GTK 4's close button in an unfocused window is off the theme's faint: $wclosed4"; exit 1; }
+	[ "$wclosed4" = wbuttons ] || { echo "$t: GTK 4's window buttons of an unfocused window are not their faded colours with their symbols: $wclosed4"; exit 1; }
 	[ "$press4" = sel ] || { echo "$t: GTK 4: a selected sidebar row while pressed loses its colour: $press4"; exit 1; }
 done
 echo "theme test: ok"

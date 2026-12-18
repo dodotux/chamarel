@@ -151,6 +151,10 @@ headerbar.default-decoration windowcontrols > button, headerbar.default-decorati
   min-height: 20px; min-width: 20px; padding: 0; margin-left: 2px; margin-right: 2px; }
 headerbar windowcontrols > button, headerbar windowcontrols > button.image-button { margin-top: 7px; margin-bottom: 6px; }
 windowcontrols > button > image, headerbar.default-decoration windowcontrols > button > image { padding: 2px; }
-/* Minimize and maximize under the pointer: a circle of the symbol's own colour, faint, so it shows
-   on any bar, the light flat ones too (a white one did not) */
-windowcontrols > button:hover:not(.close) > image { background-color: alpha(currentColor, 0.15); }
+/* The round buttons' sizes (their colours are apps.css's): the circle is the image's background, so
+   its icon and padding make it, 10 + 2 + 2 = 14 px, close 12 + 3 + 3 = 18 px, as labwc's; the icon
+   theme's minimize stands low in its square, raised to the circle's middle. */
+windowcontrols > button > image, headerbar.default-decoration windowcontrols > button > image { -gtk-icon-size: 10px; }
+windowcontrols > button.close > image, headerbar.default-decoration windowcontrols > button.close > image {
+  -gtk-icon-size: 12px; padding: 3px; }
+windowcontrols > button.minimize > image { -gtk-icon-transform: translateY(-2px); }

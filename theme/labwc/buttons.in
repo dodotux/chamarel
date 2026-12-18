@@ -1,24 +1,38 @@
 # Chamarel labwc title-bar buttons, one SVG per "@file" line, split into files by themes.sh. SPDX-License-Identifier: GPL-2.0-or-later
-# Close is a filled circle with a cross: a light coral with a dark cross on the active window, a
-# quiet circle on an inactive one, the hibiscus under the pointer. Minimize and maximize are plain
-# outlines on the title bar, with labwc's hover overlay behind them.
-@file close-active.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="@@close@@"/><path d="M9.8 9.8l6.4 6.4M16.2 9.8l-6.4 6.4" stroke="@@close-fg@@" stroke-width="1.9" stroke-linecap="round"/></svg>
-@file close_hover-active.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="@@close-hover@@"/><path d="M9.8 9.8l6.4 6.4M16.2 9.8l-6.4 6.4" stroke="@@close-hover-fg@@" stroke-width="1.9" stroke-linecap="round"/></svg>
-@file close-inactive.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="@@faint@@"/><path d="M9.8 9.8l6.4 6.4M16.2 9.8l-6.4 6.4" stroke="@@faint-fg@@" stroke-width="1.9" stroke-linecap="round"/></svg>
-@file close_hover-inactive.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="@@close-hover@@"/><path d="M9.8 9.8l6.4 6.4M16.2 9.8l-6.4 6.4" stroke="@@close-hover-fg@@" stroke-width="1.9" stroke-linecap="round"/></svg>
+# Three round buttons in the island's colours: minimize mango, maximize lagoon, close flamboyant and a
+# little larger. The symbol is always there, softer at rest (btn-fg at 0.7) and whole under the pointer.
+# On an inactive window the colours fade, not to grey: each is mixed with the inactive title bar
+# (min-off, max-off, close-off); under the pointer they come back whole. labwc draws its own hover
+# overlay only for a button without a hover file, so these have none.
 @file iconify-active.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M8.5 13.5h9" stroke="@@title-fg@@" stroke-width="1.9" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@min@@"/><path d="M10.2 13h5.6" stroke="@@btn-fg/B2@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+@file iconify_hover-active.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@min@@"/><path d="M10.2 13h5.6" stroke="@@btn-fg@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
 @file iconify-inactive.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M8.5 13.5h9" stroke="@@title-fg-off@@" stroke-width="1.9" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@min-off@@"/><path d="M10.2 13h5.6" stroke="@@btn-fg-off/B2@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+@file iconify_hover-inactive.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@min@@"/><path d="M10.2 13h5.6" stroke="@@btn-fg@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
 @file max-active.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><rect x="8.5" y="8.5" width="9" height="9" rx="1.6" fill="none" stroke="@@title-fg@@" stroke-width="1.7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@max@@"/><rect x="10.4" y="10.4" width="5.2" height="5.2" rx="1" stroke="@@btn-fg/B2@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+@file max_hover-active.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@max@@"/><rect x="10.4" y="10.4" width="5.2" height="5.2" rx="1" stroke="@@btn-fg@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
 @file max-inactive.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><rect x="8.5" y="8.5" width="9" height="9" rx="1.6" fill="none" stroke="@@title-fg-off@@" stroke-width="1.7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@max-off@@"/><rect x="10.4" y="10.4" width="5.2" height="5.2" rx="1" stroke="@@btn-fg-off/B2@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+@file max_hover-inactive.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@max@@"/><rect x="10.4" y="10.4" width="5.2" height="5.2" rx="1" stroke="@@btn-fg@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
 @file max_toggled-active.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M10.5 8.5h5.4a1.6 1.6 0 0 1 1.6 1.6v5.4" fill="none" stroke="@@title-fg@@" stroke-width="1.6" stroke-linecap="round"/><rect x="8.5" y="10.5" width="7" height="7" rx="1.4" fill="none" stroke="@@title-fg@@" stroke-width="1.6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@max@@"/><path d="M11.6 10.2h3.2a1 1 0 0 1 1 1v3.2" stroke="@@btn-fg/B2@@" stroke-width="1.6" stroke-linecap="round" fill="none"/><rect x="10.2" y="11.6" width="4.2" height="4.2" rx="0.8" stroke="@@btn-fg/B2@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+@file max_toggled_hover-active.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@max@@"/><path d="M11.6 10.2h3.2a1 1 0 0 1 1 1v3.2" stroke="@@btn-fg@@" stroke-width="1.6" stroke-linecap="round" fill="none"/><rect x="10.2" y="11.6" width="4.2" height="4.2" rx="0.8" stroke="@@btn-fg@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
 @file max_toggled-inactive.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><path d="M10.5 8.5h5.4a1.6 1.6 0 0 1 1.6 1.6v5.4" fill="none" stroke="@@title-fg-off@@" stroke-width="1.6" stroke-linecap="round"/><rect x="8.5" y="10.5" width="7" height="7" rx="1.4" fill="none" stroke="@@title-fg-off@@" stroke-width="1.6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@max-off@@"/><path d="M11.6 10.2h3.2a1 1 0 0 1 1 1v3.2" stroke="@@btn-fg-off/B2@@" stroke-width="1.6" stroke-linecap="round" fill="none"/><rect x="10.2" y="11.6" width="4.2" height="4.2" rx="0.8" stroke="@@btn-fg-off/B2@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+@file max_toggled_hover-inactive.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7" fill="@@max@@"/><path d="M11.6 10.2h3.2a1 1 0 0 1 1 1v3.2" stroke="@@btn-fg@@" stroke-width="1.6" stroke-linecap="round" fill="none"/><rect x="10.2" y="11.6" width="4.2" height="4.2" rx="0.8" stroke="@@btn-fg@@" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+@file close-active.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="@@close@@"/><path d="M10.2 10.2l5.6 5.6M15.8 10.2l-5.6 5.6" stroke="@@btn-fg/B2@@" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+@file close_hover-active.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="@@close@@"/><path d="M10.2 10.2l5.6 5.6M15.8 10.2l-5.6 5.6" stroke="@@btn-fg@@" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+@file close-inactive.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="@@close-off@@"/><path d="M10.2 10.2l5.6 5.6M15.8 10.2l-5.6 5.6" stroke="@@btn-fg-off/B2@@" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+@file close_hover-inactive.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="@@close@@"/><path d="M10.2 10.2l5.6 5.6M15.8 10.2l-5.6 5.6" stroke="@@btn-fg@@" stroke-width="2" stroke-linecap="round" fill="none"/></svg>

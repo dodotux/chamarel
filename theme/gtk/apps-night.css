@@ -42,12 +42,19 @@
 @define-color chamarel_title_btn_hover #B2D4C0;
 @define-color chamarel_title_btn_active #A6C7B3;
 /* The window's close button and its cross, by name, for the package test too. */
-@define-color chamarel_close #FFB2A0;
+@define-color chamarel_close #E8553A;
 @define-color chamarel_close_fg #0E2620;
 @define-color chamarel_close_hover #E8553A;
-@define-color chamarel_close_hover_fg #F5EFE3;
+@define-color chamarel_close_hover_fg #0E2620;
 @define-color chamarel_faint #5E6B67;
 @define-color chamarel_faint_fg #B7C4BF;
+@define-color chamarel_min #FFB347;
+@define-color chamarel_max #1FB5A8;
+@define-color chamarel_min_off #89723E;
+@define-color chamarel_max_off #24736A;
+@define-color chamarel_close_off #B84F39;
+@define-color chamarel_btn_fg #0E2620;
+@define-color chamarel_btn_fg_off #B7C4BF;
 
 /* Title bars drawn by the applications themselves follow the labwc ones: the inactive one is
    quiet, so its text takes the quiet colour instead of the active title's. */
@@ -66,24 +73,57 @@ headerbar button.suggested-action:active:not(.flat):not(.titlebutton) {
   background-image: none; background-color: #A6C7B3; color: #0E2620; }
 headerbar button.suggested-action:not(.flat):not(.titlebutton) label { color: #0E2620; }
 /* The window's own buttons in a title bar drawn by the application (GTK 3 header bars, GTK 4
-   window controls), as labwc draws them: close a light coral with a dark cross, the hibiscus under
-   the pointer, also in an inactive window, a quiet circle in an inactive window otherwise; minimize
-   and maximize without a circle until the pointer is over them (that circle is the symbol's own
-   colour, faint, in titlebars.css: not a colour of the palette). The selectors match adw-gtk3's in
-   strength, later; under the pointer comes after inactive, so it wins. GTK 3 knows no
-   windowcontrols, GTK 4 no titlebutton: each version takes its own rules. */
-headerbar button.titlebutton.close:not(.appmenu) { background-color: #FFB2A0; color: #0E2620; }
-headerbar button.titlebutton.close:backdrop:not(.appmenu) { background-color: #5E6B67; color: #B7C4BF; }
-headerbar button.titlebutton.close:hover:not(.appmenu) { background-color: #E8553A; color: #F5EFE3; }
-/* GTK 3 paints the button's colour over with a stronger rule; the icon takes its own. */
-headerbar button.titlebutton.close:not(.appmenu) image { color: #0E2620; }
-headerbar button.titlebutton.close:backdrop:not(.appmenu) image { color: #B7C4BF; }
-headerbar button.titlebutton.close:hover:not(.appmenu) image { color: #F5EFE3; }
-headerbar button.titlebutton:not(.close):not(.appmenu) { background-color: transparent; }
-windowcontrols > button.close > image { background-color: #FFB2A0; color: #0E2620; }
-windowcontrols > button.close:backdrop > image { background-color: #5E6B67; color: #B7C4BF; }
-windowcontrols > button.close:hover > image { background-color: #E8553A; color: #F5EFE3; }
-windowcontrols > button:not(.close) > image { background-color: transparent; }
+   window controls), as labwc draws them: three round buttons in the island's colours, minimize mango,
+   maximize lagoon, close flamboyant and larger (14, 14 and 18 px in a 20 px button). The symbol is
+   always there, softer at rest (btn-fg at 0.7) and whole under the pointer. On an inactive window
+   the colours fade, mixed with the inactive title bar, and come back whole under the pointer.
+   The circle is a gradient of its own size, so the button keeps its 20 px and its place. The
+   selectors match adw-gtk3's in strength, later; under the pointer comes after inactive, so it wins.
+   GTK 3 knows no windowcontrols, GTK 4 no titlebutton: each version takes its own rules; GTK 3
+   paints the button's colour over with a stronger rule, so its icon takes its own. */
+headerbar button.titlebutton:not(.appmenu), headerbar button.titlebutton:hover:not(.appmenu),
+headerbar button.titlebutton:active:not(.appmenu), headerbar button.titlebutton:backdrop:not(.appmenu) {
+  background-color: transparent; box-shadow: none; border-color: transparent; }
+headerbar button.titlebutton.minimize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #FFB347 6.4px, transparent 7px); color: rgba(14,38,32,0.7); }
+headerbar button.titlebutton.minimize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #89723E 6.4px, transparent 7px); color: rgba(183,196,191,0.7); }
+headerbar button.titlebutton.minimize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #FFB347 6.4px, transparent 7px); color: #0E2620; }
+headerbar button.titlebutton.minimize:not(.appmenu) image { color: rgba(14,38,32,0.7); }
+headerbar button.titlebutton.minimize:backdrop:not(.appmenu) image { color: rgba(183,196,191,0.7); }
+headerbar button.titlebutton.minimize:hover:not(.appmenu) image { color: #0E2620; }
+headerbar button.titlebutton.maximize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1FB5A8 6.4px, transparent 7px); color: rgba(14,38,32,0.7); }
+headerbar button.titlebutton.maximize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #24736A 6.4px, transparent 7px); color: rgba(183,196,191,0.7); }
+headerbar button.titlebutton.maximize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1FB5A8 6.4px, transparent 7px); color: #0E2620; }
+headerbar button.titlebutton.maximize:not(.appmenu) image { color: rgba(14,38,32,0.7); }
+headerbar button.titlebutton.maximize:backdrop:not(.appmenu) image { color: rgba(183,196,191,0.7); }
+headerbar button.titlebutton.maximize:hover:not(.appmenu) image { color: #0E2620; }
+headerbar button.titlebutton.close:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #E8553A 8.4px, transparent 9px); color: rgba(14,38,32,0.7); }
+headerbar button.titlebutton.close:backdrop:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #B84F39 8.4px, transparent 9px); color: rgba(183,196,191,0.7); }
+headerbar button.titlebutton.close:hover:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #E8553A 8.4px, transparent 9px); color: #0E2620; }
+headerbar button.titlebutton.close:not(.appmenu) image { color: rgba(14,38,32,0.7); }
+headerbar button.titlebutton.close:backdrop:not(.appmenu) image { color: rgba(183,196,191,0.7); }
+headerbar button.titlebutton.close:hover:not(.appmenu) image { color: #0E2620; }
+/* GTK 4: the circle is the image's own background, as libadwaita draws one (adw-gtk3 takes the
+   button's away); its size is the icon's and its padding, GTK 4 only, in titlebars4.css. */
+windowcontrols > button.minimize > image, headerbar.default-decoration windowcontrols > button.minimize > image {
+  border-radius: 100%; box-shadow: none; background-image: none;
+  background-color: #FFB347; color: rgba(14,38,32,0.7); }
+windowcontrols > button.minimize:backdrop > image { background-color: #89723E; color: rgba(183,196,191,0.7); }
+windowcontrols > button.minimize:hover > image, windowcontrols > button.minimize:active > image { background-color: #FFB347; color: #0E2620; }
+windowcontrols > button.maximize > image, headerbar.default-decoration windowcontrols > button.maximize > image {
+  border-radius: 100%; box-shadow: none; background-image: none;
+  background-color: #1FB5A8; color: rgba(14,38,32,0.7); }
+windowcontrols > button.maximize:backdrop > image { background-color: #24736A; color: rgba(183,196,191,0.7); }
+windowcontrols > button.maximize:hover > image, windowcontrols > button.maximize:active > image { background-color: #1FB5A8; color: #0E2620; }
+windowcontrols > button.close > image, headerbar.default-decoration windowcontrols > button.close > image {
+  border-radius: 100%; box-shadow: none; background-image: none;
+  background-color: #E8553A; color: rgba(14,38,32,0.7); }
+windowcontrols > button.close:backdrop > image { background-color: #B84F39; color: rgba(183,196,191,0.7); }
+windowcontrols > button.close:hover > image, windowcontrols > button.close:active > image { background-color: #E8553A; color: #0E2620; }
+/* GTK 3: the symbols as small as labwc's in their circles: the icon theme's are drawn for a 16 px button. */
+headerbar button.titlebutton.maximize:not(.appmenu) image { -gtk-icon-transform: scale(0.6); }
+/* the icon theme's minimize stands low in its square: raised to the circle's middle, as labwc's */
+headerbar button.titlebutton.minimize:not(.appmenu) image { -gtk-icon-transform: scale(0.6) translateY(-4px); }
+headerbar button.titlebutton.close:not(.appmenu) image { -gtk-icon-transform: scale(0.7); }
 /* Off (Open before a file is chosen): the same button, faded; WCAG asks no contrast of a control
    that is off, and adw-gtk3's translucent accent would be sea on the sea bar. */
 headerbar button.suggested-action:disabled:not(.flat):not(.titlebutton),

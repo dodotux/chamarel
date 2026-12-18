@@ -13,9 +13,6 @@ headerbar.titlebar, .titlebar:not(headerbar), .titlebar headerbar { min-height: 
 .titlebar button.image-button { padding: 0 3px; }
 /* The window's buttons 4 px apart, as labwc's: GTK 3 puts 6 px between them itself, not through CSS. */
 .titlebar button.titlebutton { min-height: 20px; min-width: 20px; margin: 0 -1px; padding: 0; }
-/* Minimize and maximize under the pointer: a circle of the symbol's own colour, faint, so it shows
-   on any bar, the light flat ones too (a white one did not) */
-headerbar button.titlebutton:hover:not(.close):not(.appmenu) { background-color: alpha(currentColor, 0.15); }
 .titlebar entry, .titlebar spinbutton, .titlebar combobox button, .titlebar switch {
   min-height: 24px; padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; }
 
