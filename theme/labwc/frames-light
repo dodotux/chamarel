@@ -3,10 +3,10 @@
 border.width: 1
 window.titlebar.padding.width: 4
 window.titlebar.padding.height: 3
-window.button.width: 26
+window.button.width: 22
 window.button.height: 26
 window.button.spacing: 2
-window.button.hover.bg.corner-radius: 13
+window.button.hover.bg.corner-radius: 11
 window.label.text.justify: left
 window.active.title.bg.color: #1D6978
 window.inactive.title.bg.color: #EAE7E1

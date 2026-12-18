@@ -46,13 +46,15 @@
       "close":        { "color": "flamboyant",   "use": "the window's close button: a round button, always this colour on the active window. No pair against the title bar (flamboyant on the ocean is 1.7): the symbol, always there, tells the buttons apart (owner, 18.12)" },
       "min":          { "color": "mango",        "use": "the window's minimize button: a round button on the active window" },
       "max":          { "color": "lagoon",       "use": "the window's maximize button: a round button on the active window" },
+      "min-hover":    { "color": "#D49A40",      "use": "minimize under the pointer: mango a step darker (82 % over jungle)" },
+      "max-hover":    { "color": "#1C9B90",      "use": "maximize under the pointer: lagoon a step darker (82 % over jungle)" },
       "btn-fg":       { "color": "jungle",       "use": "the symbol on the window's buttons: at 0.7 (btn-fg/B2) at rest, whole under the pointer" },
       "min-off":      { "color": "#F3D09C",      "use": "minimize on an inactive window: mango faded, 45 % over title" },
       "max-off":      { "color": "#8FD0C7",      "use": "maximize on an inactive window: lagoon faded, 45 % over title" },
       "close-off":    { "color": "#E87A64",      "use": "close on an inactive window: flamboyant faded less, 75 % over title, or it reads pink" },
       "btn-fg-off":   { "color": "#66625A",      "use": "the symbol on the buttons of an inactive window, at 0.7 (no contrast pair: WCAG 1.4.11 leaves inactive controls out)" },
       "close-fg":     { "color": "jungle",       "use": "the cross on close, for a consumer drawing it whole" },
-      "close-hover":  { "color": "flamboyant",   "use": "the close button under the pointer, for a consumer (the same as close)" },
+      "close-hover":  { "color": "#C14D35",      "use": "close under the pointer: flamboyant a step darker (82 % over jungle), a deeper red" },
       "close-hover-fg": { "color": "jungle",       "use": "the cross on close-hover, for a consumer" },
       "title-btn":    { "color": "#BFE1CD",      "use": "the default button in a title bar (Open, Save): a light sea, the same day and night" },
       "title-btn-fg": { "color": "jungle",       "use": "text on title-btn" },
@@ -124,13 +126,15 @@
       "close":               { "color": "flamboyant",   "use": "the window's close button: a round button, always this colour on the active window. No pair against the title bar (flamboyant on the ocean is 1.7): the symbol, always there, tells the buttons apart (owner, 18.12)" },
       "min":                 { "color": "mango",        "use": "the window's minimize button: a round button on the active window" },
       "max":                 { "color": "lagoon",       "use": "the window's maximize button: a round button on the active window" },
+      "min-hover":           { "color": "#D49A40",      "use": "minimize under the pointer: mango a step darker (82 % over jungle)" },
+      "max-hover":           { "color": "#1C9B90",      "use": "maximize under the pointer: lagoon a step darker (82 % over jungle)" },
       "btn-fg":              { "color": "jungle",       "use": "the symbol on the window's buttons: at 0.7 (btn-fg/B2) at rest, whole under the pointer" },
       "min-off":             { "color": "#89723E",      "use": "minimize on an inactive window: mango faded, 45 % over title" },
       "max-off":             { "color": "#24736A",      "use": "maximize on an inactive window: lagoon faded, 45 % over title" },
       "close-off":           { "color": "#B84F39",      "use": "close on an inactive window: flamboyant faded less, 75 % over title" },
       "btn-fg-off":          { "color": "#B7C4BF",      "use": "the symbol on the buttons of an inactive window, at 0.7 (no contrast pair: WCAG 1.4.11 leaves inactive controls out); the night is reviewed in its own round" },
       "close-fg":            { "color": "jungle",       "use": "the cross on close, for a consumer drawing it whole" },
-      "close-hover":         { "color": "flamboyant",   "use": "the close button under the pointer, for a consumer (the same as close)" },
+      "close-hover":         { "color": "#C14D35",      "use": "close under the pointer: flamboyant a step darker (82 % over jungle), a deeper red" },
       "close-hover-fg":      { "color": "jungle",       "use": "the cross on close-hover, for a consumer" },
       "title-btn":           { "color": "#BFE1CD",      "use": "the default button in a title bar (Open, Save): a light sea, the same day and night" },
       "title-btn-fg":        { "color": "jungle",       "use": "text on title-btn" },
@@ -157,7 +161,10 @@
       "close/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
       "min-off/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
       "max-off/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
-      "close-off/00": "the end of a round button's gradient, its edge: nothing is drawn on it"
+      "close-off/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
+      "min-hover/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
+      "max-hover/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
+      "close-hover/00": "the end of a round button's gradient, its edge: nothing is drawn on it"
     },
     "night": {
       "shadow/33": "the shadow of the active window: nothing is drawn on it",
@@ -169,7 +176,10 @@
       "close/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
       "min-off/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
       "max-off/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
-      "close-off/00": "the end of a round button's gradient, its edge: nothing is drawn on it"
+      "close-off/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
+      "min-hover/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
+      "max-hover/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
+      "close-hover/00": "the end of a round button's gradient, its edge: nothing is drawn on it"
     }
   },
   "pairs": {
@@ -183,7 +193,7 @@
       ["on-primary", "primary", "text"], ["primary", "view", "text"], ["primary", "win", "text"], ["primary", "side", "text"], ["primary", "panel", "graphic"],
       ["on-attention", "attention", "text"], ["attention", "title-on", "graphic"],
       ["destructive", "view", "text"],
-      ["close-fg", "close", "graphic"], ["btn-fg/B2 over min", "min", "graphic"], ["btn-fg/B2 over max", "max", "graphic"], ["btn-fg/B2 over close", "close", "graphic"], ["btn-fg", "min", "graphic"], ["btn-fg", "max", "graphic"], ["btn-fg", "close", "graphic"],
+      ["close-fg", "close", "graphic"], ["btn-fg/B2 over min", "min", "graphic"], ["btn-fg/B2 over max", "max", "graphic"], ["btn-fg/B2 over close", "close", "graphic"], ["btn-fg", "min-hover", "graphic"], ["btn-fg", "max-hover", "graphic"], ["btn-fg", "close-hover", "graphic"],
       ["close-hover-fg", "close-hover", "graphic"], ["border-on", "view", "graphic"], ["title-btn-fg", "title-btn", "text"], ["title-btn", "title-on", "graphic"], ["title-btn-fg", "title-btn-hover", "text"], ["title-btn-fg", "title-btn-active", "text"], ["title-btn-hover", "title-on", "graphic"], ["title-btn-active", "title-on", "graphic"]
     ],
     "night": [
@@ -196,7 +206,7 @@
       ["on-primary", "primary", "text"], ["primary", "view", "text"], ["primary", "win", "text"], ["primary", "side", "text"], ["primary", "panel", "graphic"],
       ["on-attention", "attention", "text"], ["attention", "panel", "graphic"],
       ["destructive", "view", "text"],
-      ["close-fg", "close", "graphic"], ["btn-fg/B2 over min", "min", "graphic"], ["btn-fg/B2 over max", "max", "graphic"], ["btn-fg/B2 over close", "close", "graphic"], ["btn-fg", "min", "graphic"], ["btn-fg", "max", "graphic"], ["btn-fg", "close", "graphic"],
+      ["close-fg", "close", "graphic"], ["btn-fg/B2 over min", "min", "graphic"], ["btn-fg/B2 over max", "max", "graphic"], ["btn-fg/B2 over close", "close", "graphic"], ["btn-fg", "min-hover", "graphic"], ["btn-fg", "max-hover", "graphic"], ["btn-fg", "close-hover", "graphic"],
       ["close-hover-fg", "close-hover", "graphic"], ["border-on", "view", "graphic"], ["title-btn-fg", "title-btn", "text"], ["title-btn", "title-on", "graphic"], ["title-btn-fg", "title-btn-hover", "text"], ["title-btn-fg", "title-btn-active", "text"], ["title-btn-hover", "title-on", "graphic"], ["title-btn-active", "title-on", "graphic"],
       ["term-fg", "term-bg/E6 over #FFFFFF", "text"], ["term-fg", "term-sel", "text"], ["term-cursor", "term-bg/E6 over #FFFFFF", "graphic"],
       ["ansi-red", "term-bg/E6 over #FFFFFF", "text"], ["ansi-green", "term-bg/E6 over #FFFFFF", "text"], ["ansi-yellow", "term-bg/E6 over #FFFFFF", "text"],

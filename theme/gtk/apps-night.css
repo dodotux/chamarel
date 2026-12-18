@@ -44,7 +44,7 @@
 /* The window's close button and its cross, by name, for the package test too. */
 @define-color chamarel_close #E8553A;
 @define-color chamarel_close_fg #0E2620;
-@define-color chamarel_close_hover #E8553A;
+@define-color chamarel_close_hover #C14D35;
 @define-color chamarel_close_hover_fg #0E2620;
 @define-color chamarel_faint #5E6B67;
 @define-color chamarel_faint_fg #B7C4BF;
@@ -52,6 +52,8 @@
 @define-color chamarel_max #1FB5A8;
 @define-color chamarel_min_off #89723E;
 @define-color chamarel_max_off #24736A;
+@define-color chamarel_min_hover #D49A40;
+@define-color chamarel_max_hover #1C9B90;
 @define-color chamarel_close_off #B84F39;
 @define-color chamarel_btn_fg #0E2620;
 @define-color chamarel_btn_fg_off #B7C4BF;
@@ -75,8 +77,9 @@ headerbar button.suggested-action:not(.flat):not(.titlebutton) label { color: #0
 /* The window's own buttons in a title bar drawn by the application (GTK 3 header bars, GTK 4
    window controls), as labwc draws them: three round buttons in the island's colours, minimize mango,
    maximize lagoon, close flamboyant and larger (14, 14 and 18 px in a 20 px button). The symbol is
-   always there, softer at rest (btn-fg at 0.7) and whole under the pointer. On an inactive window
-   the colours fade, mixed with the inactive title bar, and come back whole under the pointer.
+   always there, softer at rest (btn-fg at 0.7) and whole under the pointer, where the circle turns a
+   step darker: min-hover, max-hover, close-hover. On an inactive window the colours fade, mixed with
+   the inactive title bar; under the pointer they take the same darker step.
    The circle is a gradient of its own size, so the button keeps its 20 px and its place. The
    selectors match adw-gtk3's in strength, later; under the pointer comes after inactive, so it wins.
    GTK 3 knows no windowcontrols, GTK 4 no titlebutton: each version takes its own rules; GTK 3
@@ -89,19 +92,19 @@ headerbar button.titlebutton:backdrop:hover:not(.appmenu), headerbar button.titl
    would darken the edge into a rim. */
 headerbar button.titlebutton.minimize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #FFB347 6.4px, rgba(255,179,71,0) 7px); color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.minimize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #89723E 6.4px, rgba(137,114,62,0) 7px); color: rgba(183,196,191,0.7); }
-headerbar button.titlebutton.minimize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #FFB347 6.4px, rgba(255,179,71,0) 7px); color: #0E2620; }
+headerbar button.titlebutton.minimize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #D49A40 6.4px, rgba(212,154,64,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.minimize:not(.appmenu) image { color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.minimize:backdrop:not(.appmenu) image { color: rgba(183,196,191,0.7); }
 headerbar button.titlebutton.minimize:hover:not(.appmenu) image { color: #0E2620; }
 headerbar button.titlebutton.maximize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1FB5A8 6.4px, rgba(31,181,168,0) 7px); color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.maximize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #24736A 6.4px, rgba(36,115,106,0) 7px); color: rgba(183,196,191,0.7); }
-headerbar button.titlebutton.maximize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1FB5A8 6.4px, rgba(31,181,168,0) 7px); color: #0E2620; }
+headerbar button.titlebutton.maximize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1C9B90 6.4px, rgba(28,155,144,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.maximize:not(.appmenu) image { color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.maximize:backdrop:not(.appmenu) image { color: rgba(183,196,191,0.7); }
 headerbar button.titlebutton.maximize:hover:not(.appmenu) image { color: #0E2620; }
 headerbar button.titlebutton.close:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #E8553A 8.4px, rgba(232,85,58,0) 9px); color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.close:backdrop:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #B84F39 8.4px, rgba(184,79,57,0) 9px); color: rgba(183,196,191,0.7); }
-headerbar button.titlebutton.close:hover:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #E8553A 8.4px, rgba(232,85,58,0) 9px); color: #0E2620; }
+headerbar button.titlebutton.close:hover:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #C14D35 8.4px, rgba(193,77,53,0) 9px); color: #0E2620; }
 headerbar button.titlebutton.close:not(.appmenu) image { color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.close:backdrop:not(.appmenu) image { color: rgba(183,196,191,0.7); }
 headerbar button.titlebutton.close:hover:not(.appmenu) image { color: #0E2620; }
@@ -112,15 +115,15 @@ headerbar button.titlebutton.close:hover:not(.appmenu) image { color: #0E2620; }
 windowcontrols > button.minimize > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: #FFB347; color: rgba(14,38,32,0.7); }
 windowcontrols > button.minimize:backdrop > image { background-color: #89723E; color: rgba(183,196,191,0.7); }
-windowcontrols > button.minimize:hover > image, windowcontrols > button.minimize:active > image { background-color: #FFB347; color: #0E2620; }
+windowcontrols > button.minimize:hover > image, windowcontrols > button.minimize:active > image { background-color: #D49A40; color: #0E2620; }
 windowcontrols > button.maximize > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: #1FB5A8; color: rgba(14,38,32,0.7); }
 windowcontrols > button.maximize:backdrop > image { background-color: #24736A; color: rgba(183,196,191,0.7); }
-windowcontrols > button.maximize:hover > image, windowcontrols > button.maximize:active > image { background-color: #1FB5A8; color: #0E2620; }
+windowcontrols > button.maximize:hover > image, windowcontrols > button.maximize:active > image { background-color: #1C9B90; color: #0E2620; }
 windowcontrols > button.close > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: #E8553A; color: rgba(14,38,32,0.7); }
 windowcontrols > button.close:backdrop > image { background-color: #B84F39; color: rgba(183,196,191,0.7); }
-windowcontrols > button.close:hover > image, windowcontrols > button.close:active > image { background-color: #E8553A; color: #0E2620; }
+windowcontrols > button.close:hover > image, windowcontrols > button.close:active > image { background-color: #C14D35; color: #0E2620; }
 /* GTK 3: the symbols as small as labwc's in their circles: the icon theme's are drawn for a 16 px button. */
 headerbar button.titlebutton.maximize:not(.appmenu) image { -gtk-icon-transform: scale(0.6); }
 /* the icon theme's minimize stands low in its square: raised to the circle's middle, as labwc's */
