@@ -8,12 +8,12 @@ window.button.height: 26
 window.button.spacing: 2
 window.button.hover.bg.corner-radius: 11
 window.label.text.justify: left
-window.active.title.bg.color: #F8F6F2
-window.inactive.title.bg.color: #EAE7E1
+window.active.title.bg.color: #ECFAFC
+window.inactive.title.bg.color: #DDEBED
 window.active.label.text.color: #0E2620
 window.inactive.label.text.color: #66625A
 window.active.border.color: #8F8A82
-window.inactive.border.color: #D8D3CA
+window.inactive.border.color: #C9D7D8
 window.active.button.unpressed.image.color: #0E2620
 window.inactive.button.unpressed.image.color: #66625A
 window.active.indicator.toggled-keybind.color: #C77B14

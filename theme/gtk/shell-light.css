@@ -4,12 +4,12 @@
    with roles, which lets a dark shell sit over light applications. */
 
 /* Panels */
-.xfce4-panel.background { background-color: #F1EEE9; color: #0E2620; border: none; }
+.xfce4-panel.background { background-color: #E4F2F4; color: #0E2620; border: none; }
 .xfce4-panel.background label,
 .xfce4-panel.background image { color: #0E2620; }
 .xfce4-panel.background button { margin: 3px 1px; padding: 0 8px; border: none; border-radius: 6px; box-shadow: none; color: #0E2620; }
-.xfce4-panel.background button:hover { background-color: #E6E2DB; }
-.xfce4-panel.background button:checked { background-color: #CBE9E3; }
+.xfce4-panel.background button:hover { background-color: #D6E6E9; }
+.xfce4-panel.background button:checked { background-color: #B3E3EA; }
 .xfce4-panel.background button:checked label { color: #0E2620; font-weight: bold; }
 #whiskermenu-button label { font-weight: bold; }
 
@@ -21,24 +21,24 @@
 .xfce4-panel.background menu,
 .xfce4-panel.background .menu,
 #whiskermenu-window menu,
-#whiskermenu-window .menu { background-color: #F8F6F2; color: #0E2620; border: 1px solid #D8D3CA; }
+#whiskermenu-window .menu { background-color: #ECFAFC; color: #0E2620; border: 1px solid #C9D7D8; }
 .xfce4-panel.background menu menuitem,
 #whiskermenu-window menu menuitem { color: #0E2620; }
 .xfce4-panel.background menu menuitem:hover,
-#whiskermenu-window menu menuitem:hover { background-color: #E6E2DB; }
+#whiskermenu-window menu menuitem:hover { background-color: #D6E6E9; }
 .xfce4-panel.background menu menuitem label,
 #whiskermenu-window menu menuitem label { color: inherit; }
 .xfce4-panel.background menu menuitem:disabled,
 #whiskermenu-window menu menuitem:disabled { color: #66625A; }
 .xfce4-panel.background menu separator,
-#whiskermenu-window menu separator { background-color: #E3DFD8; }
+#whiskermenu-window menu separator { background-color: #D5E3E5; }
 /* Buttons inside those menus (the sound menu's previous, play and next, a linked row): the shell's
    buttons. adw-gtk3 paints that very row, .xfce4-panel.background button menu .linked button, in the
    applications' layer, a plate under the shell's light symbols: the same selectors, read after it, win */
 .xfce4-panel.background menu button,
 .xfce4-panel.background button menu .linked button,
 #whiskermenu-window menu button,
-#whiskermenu-window button menu .linked button { background-color: #FBFAF7; background-image: none; color: #0E2620; border-color: #D8D3CA; box-shadow: none; }
+#whiskermenu-window button menu .linked button { background-color: #F4FCFD; background-image: none; color: #0E2620; border-color: #C9D7D8; box-shadow: none; }
 .xfce4-panel.background menu button image,
 .xfce4-panel.background button menu .linked button image,
 #whiskermenu-window menu button image,
@@ -46,19 +46,19 @@
 .xfce4-panel.background menu button:hover,
 .xfce4-panel.background button menu .linked button:hover,
 #whiskermenu-window menu button:hover,
-#whiskermenu-window button menu .linked button:hover { background-color: #E6E2DB; }
+#whiskermenu-window button menu .linked button:hover { background-color: #D6E6E9; }
 .xfce4-panel.background menu button:disabled,
 .xfce4-panel.background button menu .linked button:disabled,
 #whiskermenu-window menu button:disabled,
-#whiskermenu-window button menu .linked button:disabled { background-color: #FBFAF7; color: #66625A; }
+#whiskermenu-window button menu .linked button:disabled { background-color: #F4FCFD; color: #66625A; }
 .xfce4-panel.background button menu .linked button:disabled image,
 #whiskermenu-window button menu .linked button:disabled image { color: #66625A; }
 
 /* The windows of this monitor: a raised button each, a primary bar under the active one */
-.xfce4-panel .tasklist button { margin: 3px 2px; padding: 0 9px; background-color: #FBFAF7;
-  border: 1px solid #D8D3CA; border-bottom-width: 3px; }
-.xfce4-panel .tasklist button:hover { background-color: #E6E2DB; }
-.xfce4-panel .tasklist button:checked { background-color: #CBE9E3; border-color: #1D6978; border-bottom-color: #1D6978; }
+.xfce4-panel .tasklist button { margin: 3px 2px; padding: 0 9px; background-color: #F4FCFD;
+  border: 1px solid #C9D7D8; border-bottom-width: 3px; }
+.xfce4-panel .tasklist button:hover { background-color: #D6E6E9; }
+.xfce4-panel .tasklist button:checked { background-color: #B3E3EA; border-color: #1D6978; border-bottom-color: #1D6978; }
 .xfce4-panel .tasklist button.minimized { background-color: transparent; }
 .xfce4-panel .tasklist button.minimized label { color: #66625A; font-style: italic; }
 /* A window that wants attention: xfce4-panel blinks its button by toggling suggested-action.
@@ -67,29 +67,29 @@
 .xfce4-panel .tasklist button.suggested-action label { color: #0E2620; }
 
 /* Applications menu */
-#whiskermenu-window { background-color: #F8F6F2; color: #0E2620; border: 1px solid #D8D3CA; }
+#whiskermenu-window { background-color: #ECFAFC; color: #0E2620; border: 1px solid #C9D7D8; }
 #whiskermenu-window label { color: #0E2620; }
 #whiskermenu-window .title-area label { font-weight: bold; }
 #whiskermenu-window .launchers,
 #whiskermenu-window treeview,
 #whiskermenu-window iconview,
 #whiskermenu-window scrolledwindow,
-#whiskermenu-window viewport { background-color: #F8F6F2; color: #0E2620; }
+#whiskermenu-window viewport { background-color: #ECFAFC; color: #0E2620; }
 #whiskermenu-window treeview:hover,
-#whiskermenu-window iconview:hover { background-color: #E6E2DB; }
+#whiskermenu-window iconview:hover { background-color: #D6E6E9; }
 #whiskermenu-window treeview:selected,
-#whiskermenu-window iconview:selected { background-color: #CBE9E3; color: #0E2620; }
-#whiskermenu-window entry { background-color: #FBFAF7; color: #0E2620; border: 1px solid #D8D3CA; border-radius: 6px; box-shadow: none; }
+#whiskermenu-window iconview:selected { background-color: #B3E3EA; color: #0E2620; }
+#whiskermenu-window entry { background-color: #F4FCFD; color: #0E2620; border: 1px solid #C9D7D8; border-radius: 6px; box-shadow: none; }
 #whiskermenu-window entry:focus { border-color: #1D6978; }
 #whiskermenu-window button { background: transparent; border: none; box-shadow: none; border-radius: 6px; color: #0E2620; }
-#whiskermenu-window button:hover { background-color: #E6E2DB; }
-#whiskermenu-window button:checked { background-color: #CBE9E3; box-shadow: inset 3px 0 0 0 #1D6978; }
+#whiskermenu-window button:hover { background-color: #D6E6E9; }
+#whiskermenu-window button:checked { background-color: #B3E3EA; box-shadow: inset 3px 0 0 0 #1D6978; }
 #whiskermenu-window button:checked label { color: #0E2620; }
-#whiskermenu-window separator { background-color: #E3DFD8; }
+#whiskermenu-window separator { background-color: #D5E3E5; }
 /* adw-gtk3 mixes its border colour from the text colour, which in a dark menu over light
    applications comes out almost white: the menu's frames take the shell's border, and the list
    pane none at all, so the menu reads as one surface. */
-#whiskermenu-window frame > border { border-color: #D8D3CA; }
+#whiskermenu-window frame > border { border-color: #C9D7D8; }
 #whiskermenu-window scrolledwindow,
 #whiskermenu-window scrolledwindow.frame,
 #whiskermenu-window .launchers-pane { border: none; box-shadow: none; }
@@ -105,17 +105,17 @@
    shell's here. */
 /* No shadow of its own: something in the GTK theme gives the window one, drawn as a light band
    under the card; a soft shadow belongs to the compositor. */
-#XfceNotifyWindow { background-color: #F8F6F2; color: #0E2620; border: 1px solid #D8D3CA; border-radius: 12px; padding: 14px 16px; box-shadow: none; }
+#XfceNotifyWindow { background-color: #ECFAFC; color: #0E2620; border: 1px solid #C9D7D8; border-radius: 12px; padding: 14px 16px; box-shadow: none; }
 #XfceNotifyWindow:hover { border-color: #1D6978; }
 #XfceNotifyWindow label,
 #XfceNotifyWindow image { color: #0E2620; }
 #XfceNotifyWindow label#summary { font-weight: bold; }
 #XfceNotifyWindow label#body { color: #5E584B; }
-#XfceNotifyWindow button { background-image: none; background-color: #FBFAF7; color: #0E2620; border: 1px solid #D8D3CA; border-radius: 8px; box-shadow: none; text-shadow: none; padding: 4px 14px; }
-#XfceNotifyWindow button:hover { background-color: #E6E2DB; }
+#XfceNotifyWindow button { background-image: none; background-color: #F4FCFD; color: #0E2620; border: 1px solid #C9D7D8; border-radius: 8px; box-shadow: none; text-shadow: none; padding: 4px 14px; }
+#XfceNotifyWindow button:hover { background-color: #D6E6E9; }
 #XfceNotifyWindow button:first-child { background-color: #1D6978; color: #FFFFFF; border-color: #1D6978; }
 #XfceNotifyWindow button:first-child:hover { border-color: #0E2620; }
 #XfceNotifyWindow button label { color: inherit; }
 #XfceNotifyWindow label link { color: #0E2620; text-decoration-line: underline; }
-#XfceNotifyWindow progressbar trough { background-color: #E6E2DB; border: none; }
+#XfceNotifyWindow progressbar trough { background-color: #D6E6E9; border: none; }
 #XfceNotifyWindow progressbar progress { background-color: #1D6978; border-color: #1D6978; }
