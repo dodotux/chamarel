@@ -4,6 +4,8 @@ option('theme', type: 'boolean', value: true,
   description: 'Install the GTK and labwc themes (theme/)')
 option('icons', type: 'boolean', value: true,
   description: 'Install the icon theme (icons/); needs Kora and Tela unpacked')
+option('terminal', type: 'boolean', value: true,
+  description: 'Install the themes of the terminal and the programs in it (terminal/)')
 option('kora', type: 'string', value: 'kora',
   description: 'The unpacked Kora release (its kora/ variant inside); relative to the source')
 option('tela', type: 'string', value: 'tela',
