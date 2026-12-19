@@ -15,7 +15,7 @@
 # the sources as they are now. The files generated from palette.json (tools/theme.py) are part of the
 # source.
 project('chamarel',
-  version: '0.4.2',
+  version: '0.5.0',
   license: ['GPL-2.0-or-later', 'GPL-3.0-only'],
   meson_version: '>= 1.0',
   default_options: ['prefix=/usr'])
