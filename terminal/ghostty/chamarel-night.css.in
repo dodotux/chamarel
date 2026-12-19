@@ -9,7 +9,9 @@
 tabbar .box { padding: 0 1px 1px 1px; }
 tabbar tabbox { padding-top: 3px; padding-bottom: 3px; min-height: 26px; }
 tabbar tabbox > separator { margin-top: 5px; margin-bottom: 5px; }
-tabbar tab { min-height: 18px; padding: 4px 6px; }
+/* A tab is 25 px whatever the interface font: its label is as tall as the font's lines (19 px for
+   Noto Sans 10, the Dodo desktop's, 16 px for DejaVu Sans 10), within the 19 px it is given. */
+tabbar tab { min-height: 19px; padding: 3px 6px; }
 tabbar tab button.image-button { min-width: 18px; min-height: 18px; }
 tabbar .start-action, tabbar .end-action { padding: 3px 5px; }
 tabbar .start-action button, tabbar .end-action button,
