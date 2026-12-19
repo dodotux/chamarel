@@ -1,8 +1,8 @@
 # Chamarel
 
 Chamarel is the visual style of [Dodotux](https://dodotux.org), a classic desktop built on Debian:
-a GTK theme, a theme for the labwc compositor and an icon theme, in the colours of one palette named
-after the island of Mauritius. It installs on its own, on any distribution.
+a GTK theme, a theme for the labwc compositor, an icon theme and themes for the terminal, in the colours
+of one palette named after the island of Mauritius. It installs on its own, on any distribution.
 
 | Theme | Windows | Panels, menus, notifications |
 |---|---|---|
@@ -17,6 +17,21 @@ after the island of Mauritius. It installs on its own, on any distribution.
 - **Icons**: [Kora](https://github.com/bikass/kora) with the folders of
   [Tela](https://github.com/vinceliuice/Tela-icon-theme) in the palette's sage, and icons of our own for
   the session and the file manager.
+- **The terminal**, Chamarel Night: themes for [Ghostty](https://ghostty.org) (with a stylesheet that
+  gives its tab bar labwc's title bar and buttons) and xfce4-terminal, a prompt for
+  [starship](https://starship.rs), skins for Midnight Commander and [Herdr](https://herdr.dev), and the
+  selection colour of zsh's line editor.
+
+| Program | File | How it is chosen |
+|---|---|---|
+| Ghostty | `<datadir>/ghostty/themes/Chamarel-Night` | `theme = Chamarel-Night` |
+| | `<datadir>/chamarel/ghostty/chamarel-night.css` | `gtk-custom-css = …`, with `gtk-titlebar-style = tabs`, `window-theme = ghostty` |
+| xfce4-terminal | `<datadir>/xfce4/terminal/colorschemes/chamarel-night.theme` | Preferences, Colors, Presets |
+| | `<datadir>/chamarel/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml` | the colours as defaults: `<datadir>/chamarel/xdg` in `XDG_CONFIG_DIRS` |
+| starship | `<datadir>/chamarel/starship/chamarel-night.toml` | `STARSHIP_CONFIG` |
+| Midnight Commander | `<datadir>/mc/skins/chamarel.ini` | `skin=chamarel` |
+| Herdr | `<datadir>/chamarel/herdr/chamarel-night.toml` | appended to `~/.config/herdr/config.toml` |
+| zsh | `<datadir>/chamarel/zsh/chamarel-night.zsh` | `source` it from `~/.zshrc` |
 
 ## Building
 
@@ -31,6 +46,7 @@ meson install -C ../build --destdir "$PWD/../out"
 |---|---|---|
 | `theme` | `true` | install the GTK and labwc themes into `<datadir>/themes` |
 | `icons` | `true` | install the icon theme into `<datadir>/icons/Chamarel` |
+| `terminal` | `true` | install the terminal themes (table above) |
 | `kora`, `tela` | `kora`, `tela` | where the Kora and Tela releases are unpacked; relative to the source |
 
 `icons/components` lists the Kora and Tela releases the icons are made for, with the sha256 of each.
