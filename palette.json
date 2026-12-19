@@ -158,9 +158,6 @@
       "shadow/40": "the shadow of the active window: nothing is drawn on it",
       "shadow/18": "the shadow of an inactive window: nothing is drawn on it",
       "win/80": "the snapping preview: a tint over the windows, its outline (primary) marks it",
-      "win/00": "the end of the waybar attention fade: nothing is left to read",
-      "text/00": "the end of the waybar attention fade: nothing is left to read",
-      "primary/00": "the end of the waybar attention fade: nothing is left to read",
       "btn-fg-off/B2": "the symbol on the buttons of an inactive window: an inactive window asks for nothing (WCAG 1.4.11 leaves inactive controls out)",
       "min/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
       "max/00": "the end of a round button's gradient, its edge: nothing is drawn on it",
@@ -243,7 +240,6 @@
     ]
   },
   "given": {
-    "light": ["win/00", "text/00", "primary/00"],
     "night": ["win/E6", "login-bg", "login-fg", "login-line", "login-accent"]
   },
   "targets": [
