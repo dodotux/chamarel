@@ -4,8 +4,10 @@
 # Builds and tests Chamarel as a distribution would (tools/ci-build.sh): meson install of the themes and
 # the icon theme in a clean Debian forky, adw-gtk3 from the Dodotux archive, Kora and Tela checked by
 # their sums, then the tests of both parts, which draw real windows under a headless labwc. On amd64 and
-# arm64. A release tag runs it too: tools/release.sh publishes a tag only once it is green. Nothing is
-# signed, uploaded or released here; the screenshots the tests leave are kept 14 days.
+# arm64. A release tag runs it too: tools/release.sh publishes a tag only once it is green. Once a week
+# it runs on its own as well: the terminal's test takes Ghostty and Herdr from the Dodotux archive, so a
+# new release of either is tested with the themes though nothing changed here. Nothing is signed,
+# uploaded or released here; the screenshots the tests leave are kept 14 days.
 name: build
 
 on:
@@ -15,6 +17,9 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  # Mondays, 06:41 UTC, on the default branch (dev).
+  schedule:
+    - cron: "41 6 * * 1"
 
 permissions:
   contents: read

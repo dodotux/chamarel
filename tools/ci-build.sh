@@ -9,8 +9,9 @@
 #      apt checks the archive with it; then the archive is removed, so the rest comes from Debian;
 #   2. Kora and Tela as icons/components lists them, each checked against its sha256;
 #   3. meson setup and meson install of the files git knows here, as root into the system;
-#   4. theme/test.sh, then icons/test.sh, each as root with its directory at /pkg, as the package
-#      tests of Dodotux run them. A test may leave screenshots in build/test/.
+#   4. theme/test.sh, icons/test.sh, then terminal/test.sh, each as root with its directory at /pkg,
+#      as the package tests of Dodotux run them (the terminal's installs Ghostty and Herdr from the
+#      Dodotux archive itself, the same way). A test may leave screenshots in build/test/.
 # Nothing is fetched that is not checked first; a download that fails or differs stops the build.
 #
 # Usage: tools/ci-build.sh
@@ -67,7 +68,7 @@ docker run --rm $dev -v "$work:/src:ro" -v "$root/build/test:/test-out" -e CI="$
 	echo "--- meson install"
 	meson setup /tmp/build /src -Dkora=/ext/kora -Dtela=/ext/tela >/dev/null
 	meson install -C /tmp/build >/dev/null
-	for part in theme icons; do
+	for part in theme icons terminal; do
 		echo "--- $part/test.sh"
 		ln -sfn "/src/$part" /pkg
 		sh -eu /pkg/test.sh
