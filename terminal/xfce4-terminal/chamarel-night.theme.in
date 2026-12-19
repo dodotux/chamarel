@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 The Dodotux authors
+# Chamarel Night for xfce4-terminal, "Night lagoon": a preset of its preferences (Colors, Presets),
+# installed in /usr/share/xfce4/terminal/colorschemes. A key is the blurb of the terminal's property
+# (ColorForeground is color-foreground); a colour key left out is reset to its default. The same
+# colours as xfconf defaults: xfce4-terminal.xml.
+[Scheme]
+Name=Chamarel Night
+ColorUseTheme=FALSE
+ColorForeground=@@term-fg@@
+ColorBackground=@@term-bg@@
+ColorCursorUseDefault=FALSE
+ColorCursor=@@term-cursor@@
+ColorCursorForeground=@@term-bg@@
+ColorSelectionUseDefault=FALSE
+ColorSelection=@@term-fg@@
+ColorSelectionBackground=@@term-sel@@
+ColorBoldIsBright=FALSE
+ColorPalette=@@ansi-black@@;@@ansi-red@@;@@ansi-green@@;@@ansi-yellow@@;@@ansi-blue@@;@@ansi-magenta@@;@@ansi-cyan@@;@@ansi-white@@;@@ansi-bright-black@@;@@ansi-bright-red@@;@@ansi-bright-green@@;@@ansi-bright-yellow@@;@@ansi-bright-blue@@;@@ansi-bright-magenta@@;@@ansi-bright-cyan@@;@@ansi-bright-white@@

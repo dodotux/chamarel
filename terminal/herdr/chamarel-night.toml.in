@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 The Dodotux authors
+# Chamarel Night for Herdr, in the terminal colours of Chamarel, over Herdr's catppuccin. Herdr reads
+# one config file and has no include: this is the part of it that is the look, to put at the end of
+# ~/.config/herdr/config.toml (the Dodo session does so once, after its own settings). The role of
+# each colour in Chamarel's palette is named beside it.
+[theme]
+name = "catppuccin"
+
+[theme.custom]
+accent = "@@primary@@"         # primary: focus, active borders, the active tab, buttons (quiet sand)
+panel_bg = "@@win@@"       # win: tab bar, overlays, menus, modals (raised surfaces)
+sidebar_bg = "reset"       # no colour on purpose: the sidebar keeps the terminal's own background
+active_row_bg = "@@sel@@"  # sel (sea): the active space and the focused agent row
+selection_bg = "@@hover@@"   # hover: the cursor row in navigate mode
+surface0 = "@@hover@@"       # hover: subtle selected or focused items
+surface1 = "@@border@@"       # border: hover and active states, a step lighter
+surface_dim = "@@line@@"    # line: separators
+overlay0 = "@@muted@@"       # muted: secondary text, numbers
+overlay1 = "@@faint-fg@@"       # faint-fg: a little brighter than muted
+text = "@@text@@"           # text
+subtext0 = "@@ansi-white@@"       # ansi-white: dim labels
+mauve = "@@title-btn@@"          # title-btn (light sea): branch names, readable on the sea of the active row
+green = "@@ansi-green@@"          # ansi-green: done, idle
+yellow = "@@ansi-yellow@@"         # ansi-yellow: working
+red = "@@ansi-red@@"            # ansi-red: needs attention, blocked
+blue = "@@ansi-blue@@"           # ansi-blue: unseen, a finished task
+teal = "@@ansi-cyan@@"           # ansi-cyan: notification marks
+peach = "@@attention@@"          # attention (mango): interrupted, warning
