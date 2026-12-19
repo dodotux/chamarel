@@ -32,6 +32,27 @@
 #whiskermenu-window menu menuitem:disabled { color: #66625A; }
 .xfce4-panel.background menu separator,
 #whiskermenu-window menu separator { background-color: #E3DFD8; }
+/* Buttons inside those menus (the sound menu's previous, play and next, a linked row): the shell's
+   buttons. adw-gtk3 paints that very row, .xfce4-panel.background button menu .linked button, in the
+   applications' layer, a plate under the shell's light symbols: the same selectors, read after it, win */
+.xfce4-panel.background menu button,
+.xfce4-panel.background button menu .linked button,
+#whiskermenu-window menu button,
+#whiskermenu-window button menu .linked button { background-color: #FBFAF7; background-image: none; color: #0E2620; border-color: #D8D3CA; box-shadow: none; }
+.xfce4-panel.background menu button image,
+.xfce4-panel.background button menu .linked button image,
+#whiskermenu-window menu button image,
+#whiskermenu-window button menu .linked button image { color: #0E2620; }
+.xfce4-panel.background menu button:hover,
+.xfce4-panel.background button menu .linked button:hover,
+#whiskermenu-window menu button:hover,
+#whiskermenu-window button menu .linked button:hover { background-color: #E6E2DB; }
+.xfce4-panel.background menu button:disabled,
+.xfce4-panel.background button menu .linked button:disabled,
+#whiskermenu-window menu button:disabled,
+#whiskermenu-window button menu .linked button:disabled { background-color: #FBFAF7; color: #66625A; }
+.xfce4-panel.background button menu .linked button:disabled image,
+#whiskermenu-window button menu .linked button:disabled image { color: #66625A; }
 
 /* The windows of this monitor: a raised button each, a primary bar under the active one */
 .xfce4-panel .tasklist button { margin: 3px 2px; padding: 0 9px; background-color: #FBFAF7;

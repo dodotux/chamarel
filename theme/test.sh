@@ -41,6 +41,9 @@
 #   - a notification card as xfce4-notifyd builds one is the shell's surface and text, as the
 #     Applications menu (dark in Chamarel and Chamarel-Night, light in Chamarel-Day), its body set
 #     apart from its summary and its first action standing out (GTK 3, read from the style);
+#   - a button in a menu the panel opens (the sound menu's previous, play and next) is the shell's
+#     button with its symbol in the shell's text, not a plate of the applications' layer (GTK 3,
+#     read from the style);
 #   - the default button of a title bar (the file chooser's Open) is drawn in the theme's title-btn
 #     with its label in title-btn-fg, a step darker under the pointer and two pressed, not in the
 #     accent, which is the bar's own colour by day (GTK 3; measured in an unfocused window);
@@ -288,6 +291,26 @@ shell_label = Gtk.Label(label="Menu")
 shell_menu.add(shell_label)
 shell_window.add(shell_menu)
 shell_window.show_all()
+# A menu attached to a button of the panel (.xfce4-panel.background), with a linked row of three
+# buttons in one of its items, as the sound plugin's player row has its previous, play and next (adw-gtk3
+# styles exactly that row): off screen, never shown, read through its style (GTK 3 styles a menu as a
+# child of the widget it is attached to).
+panel_window = Gtk.OffscreenWindow()
+for c in ("xfce4-panel", "background"):
+    panel_window.get_style_context().add_class(c)
+panel_anchor = Gtk.Button(label="Sound")
+panel_window.add(panel_anchor)
+panel_window.show_all()
+player_menu = Gtk.Menu()
+player_menu.attach_to_widget(panel_anchor, None)
+player_item, player_row = Gtk.MenuItem(), Gtk.Box()
+player_row.get_style_context().add_class("linked")
+for icon in ("media-skip-backward-symbolic", "media-playback-pause-symbolic", "media-skip-forward-symbolic"):
+    player_row.add(Gtk.Button.new_from_icon_name(icon, Gtk.IconSize.BUTTON))
+player_button = player_row.get_children()[1]
+player_item.add(player_row)
+player_menu.append(player_item)
+player_menu.show_all()
 
 
 def selected_row(sidebar):
@@ -352,6 +375,16 @@ def notify_card():
     if card == surface and summary == text and own == text and body != summary and first not in (second, card):
         return "notify"
     return f"nonotify(card:{card},menu:{surface},summary:{summary},own:{own},text:{text},body:{body},first:{first},second:{second})"
+
+
+def menu_button():
+    # "menubutton" when a button in a menu the panel opens is the shell's button (a notification's
+    # second action is one) with its symbol in the shell's text, not a plate of the applications' layer
+    plate, want = css(player_button, "background-color"), css(note_second, "background-color")
+    symbol, text = css(player_button.get_image(), "color"), css(shell_label, "color")
+    if plate == want and symbol == text:
+        return "menubutton"
+    return f"nomenubutton(plate:{plate},btn:{want},symbol:{symbol},text:{text})"
 
 
 def pixels(b):
@@ -609,6 +642,7 @@ def report():
         (places_max, Gtk.StateFlags.PRELIGHT, lambda: window_buttons(places_bar)),
         (places_max, Gtk.StateFlags.PRELIGHT | Gtk.StateFlags.ACTIVE, lambda: window_buttons(places_bar)),
         (None, None, notify_card),
+        (None, None, menu_button),
     ]
 
     def in_state():
@@ -1143,7 +1177,7 @@ case ,$adw_menu,$adw_emoji, in *,,* | *,0,*) echo "no GTK 4 popup measure under 
 for t in $themes; do
 	measure "$t"
 	read -r room shown chooser stacked subtitle close row mark tree places gap toggle wclose wclosed titlebtn titlehover titleactive press \
-		wclosehb whover wpress notify < "$run/$t" || {
+		wclosehb whover wpress notify menubtn < "$run/$t" || {
 		echo "$t: no measure of the header bars (labwc exit $rc)"; tail -n 5 "$run/$t.err"; exit 1; }
 	bad=
 	[ "$room" = 33 ] || bad="$bad; a header bar with room for a subtitle is $room px"
@@ -1170,6 +1204,8 @@ for t in $themes; do
 	[ "$press" = bar ] || { echo "$t: a selected places row while pressed loses its bar or colour: $press"; exit 1; }
 	if [ "$notify" = notify ]; then echo "PASS $t: notification card"
 	else echo "FAIL $t: notification card: not the shell's surface and text, or its first action does not stand out: $notify"; exit 1; fi
+	if [ "$menubtn" = menubutton ]; then echo "PASS $t: a button in a menu the panel opens"
+	else echo "FAIL $t: a button in a menu the panel opens (the sound menu's player) is not the shell's button with its symbol in the shell's text: $menubtn"; exit 1; fi
 	read -r accent hb4 centred4 wclose4 text4 bars4 middle4 subin4 gap4 dwclose4 hover4 press4 wclosed4 wclosehb4 whover4 \
 		wpress4 dwclosed4 dwclosehb4 menu4 emoji4 \
 		< "$run/$t.4" || { echo "$t: no GTK 4 measure"; tail -n 5 "$run/$t.4.err"; exit 1; }
