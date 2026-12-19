@@ -9,16 +9,16 @@
      The same colours as a preset to pick in the terminal's preferences: chamarel-night.theme. -->
 <channel name="xfce4-terminal" version="1.0">
   <property name="color-use-theme" type="bool" value="false"/>
-  <property name="color-background" type="string" value="#192D28"/>
+  <property name="color-background" type="string" value="#192C2D"/>
   <property name="color-foreground" type="string" value="#F3E7C9"/>
   <property name="color-cursor-use-default" type="bool" value="false"/>
   <property name="color-cursor" type="string" value="#FFB347"/>
-  <property name="color-cursor-foreground" type="string" value="#192D28"/>
+  <property name="color-cursor-foreground" type="string" value="#192C2D"/>
   <property name="color-selection-use-default" type="bool" value="false"/>
   <property name="color-selection" type="string" value="#F3E7C9"/>
-  <property name="color-selection-background" type="string" value="#256657"/>
+  <property name="color-selection-background" type="string" value="#0A6568"/>
   <property name="color-bold-is-bright" type="bool" value="false"/>
   <property name="background-mode" type="string" value="TERMINAL_BACKGROUND_TRANSPARENT"/>
   <property name="background-darkness" type="double" value="0.90"/>
-  <property name="color-palette" type="string" value="#0D1311;#FF8970;#80BD95;#DE9E47;#75B0DC;#E191BD;#58C0B8;#BCCDC8;#7A8E88;#FFB2A0;#A8D6B7;#F1BF80;#9CCBF0;#EDB0D2;#8ED9D2;#F5EFE3"/>
+  <property name="color-palette" type="string" value="#0D1311;#FF8970;#A0BF84;#DE9E47;#75B0DC;#E191BD;#78BBC6;#BCCDC8;#B2B1A7;#FFB2A0;#C1D998;#F1BF80;#9CCBF0;#EDB0D2;#A4D8DF;#F5EFE3"/>
 </channel>

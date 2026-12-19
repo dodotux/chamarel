@@ -71,7 +71,7 @@ error_symbol = " [✗](bold error)"
 
 [palettes.chamarel_night]
 text = "@@ansi-bright-white@@"         # ansi-bright-white
-badge = "@@term-sel@@"        # term-sel (sea): the clock badge, as the terminal's selection
+badge = "@@term-sel@@"        # term-sel (deep water): the clock badge, as the terminal's selection
 lagoon = "@@ansi-cyan@@"       # ansi-cyan: the folder
 branch = "@@ansi-bright-green@@"       # ansi-bright-green: the branch, lighter than the folder
 change = "@@ansi-yellow@@"       # ansi-yellow: changes

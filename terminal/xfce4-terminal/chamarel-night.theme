@@ -9,12 +9,12 @@
 Name=Chamarel Night
 ColorUseTheme=FALSE
 ColorForeground=#F3E7C9
-ColorBackground=#192D28
+ColorBackground=#192C2D
 ColorCursorUseDefault=FALSE
 ColorCursor=#FFB347
-ColorCursorForeground=#192D28
+ColorCursorForeground=#192C2D
 ColorSelectionUseDefault=FALSE
 ColorSelection=#F3E7C9
-ColorSelectionBackground=#256657
+ColorSelectionBackground=#0A6568
 ColorBoldIsBright=FALSE
-ColorPalette=#0D1311;#FF8970;#80BD95;#DE9E47;#75B0DC;#E191BD;#58C0B8;#BCCDC8;#7A8E88;#FFB2A0;#A8D6B7;#F1BF80;#9CCBF0;#EDB0D2;#8ED9D2;#F5EFE3
+ColorPalette=#0D1311;#FF8970;#A0BF84;#DE9E47;#75B0DC;#E191BD;#78BBC6;#BCCDC8;#B2B1A7;#FFB2A0;#C1D998;#F1BF80;#9CCBF0;#EDB0D2;#A4D8DF;#F5EFE3

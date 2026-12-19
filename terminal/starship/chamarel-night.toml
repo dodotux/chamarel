@@ -72,12 +72,12 @@ error_symbol = " [✗](bold error)"
 
 [palettes.chamarel_night]
 text = "#F5EFE3"         # ansi-bright-white
-badge = "#256657"        # term-sel (sea): the clock badge, as the terminal's selection
-lagoon = "#58C0B8"       # ansi-cyan: the folder
-branch = "#A8D6B7"       # ansi-bright-green: the branch, lighter than the folder
+badge = "#0A6568"        # term-sel (deep water): the clock badge, as the terminal's selection
+lagoon = "#78BBC6"       # ansi-cyan: the folder
+branch = "#C1D998"       # ansi-bright-green: the branch, lighter than the folder
 change = "#DE9E47"       # ansi-yellow: changes
 error = "#FF8970"        # ansi-red
-recede = "#9FB1AB"       # muted: how long a command took
-frame = "#7A8E88"        # ansi-bright-black: the frame
-green = "#80BD95"        # ansi-green
-bright_cyan = "#8ED9D2"  # ansi-bright-cyan
+recede = "#A4AFAF"       # muted: how long a command took
+frame = "#B2B1A7"        # ansi-bright-black: the frame
+green = "#A0BF84"        # ansi-green
+bright_cyan = "#A4D8DF"  # ansi-bright-cyan

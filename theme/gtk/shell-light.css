@@ -63,7 +63,7 @@
 .xfce4-panel .tasklist button.minimized label { color: #66625A; font-style: italic; }
 /* A window that wants attention: xfce4-panel blinks its button by toggling suggested-action.
    After the minimized rules, so a minimized window asking for the user shows it too. */
-.xfce4-panel .tasklist button.suggested-action { background-color: #FFB347; border-color: #FFB347; }
+.xfce4-panel .tasklist button.suggested-action { background-color: #C77B14; border-color: #C77B14; }
 .xfce4-panel .tasklist button.suggested-action label { color: #0E2620; }
 
 /* Applications menu */

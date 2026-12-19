@@ -10,8 +10,8 @@ menu.items.text.color: #0E2620
 menu.items.active.bg.color: #CBE9E3
 menu.items.active.text.color: #0E2620
 menu.separator.color: #E3DFD8
-menu.title.bg.color: #1D6978
-menu.title.text.color: #FFFFFF
+menu.title.bg.color: #F8F6F2
+menu.title.text.color: #0E2620
 osd.border.width: 1
 osd.bg.color: #F8F6F2
 osd.border.color: #1D6978

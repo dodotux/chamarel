@@ -13,12 +13,12 @@
 @define-color window_fg_color #0E2620;
 @define-color view_bg_color #FEFDFB;
 @define-color view_fg_color #0E2620;
-@define-color headerbar_bg_color #1D6978;
-@define-color headerbar_backdrop_color #EAE7E1;
-@define-color headerbar_fg_color #FFFFFF;
+@define-color headerbar_bg_color #F8F6F2;
+@define-color headerbar_backdrop_color #F8F6F2;
+@define-color headerbar_fg_color #0E2620;
 @define-color headerbar_border_color #D8D3CA;
 @define-color sidebar_bg_color #F1EEE9;
-@define-color sidebar_backdrop_color #EAE7E1;
+@define-color sidebar_backdrop_color #F8F6F2;
 @define-color sidebar_fg_color #0E2620;
 @define-color sidebar_border_color #D8D3CA;
 @define-color popover_bg_color #F8F6F2;
@@ -37,10 +37,10 @@
 /* The border of a toggle that is on, by name, for the package test too. */
 @define-color chamarel_sel_border #1D6978;
 /* The default button in a title bar, by name, for the package test too. */
-@define-color chamarel_title_btn #BFE1CD;
-@define-color chamarel_title_btn_fg #0E2620;
-@define-color chamarel_title_btn_hover #B2D4C0;
-@define-color chamarel_title_btn_active #A6C7B3;
+@define-color chamarel_title_btn #1D6978;
+@define-color chamarel_title_btn_fg #FFFFFF;
+@define-color chamarel_title_btn_hover #1B5F6B;
+@define-color chamarel_title_btn_active #19565F;
 /* The window's close button and its cross, by name, for the package test too. */
 @define-color chamarel_close #E8553A;
 @define-color chamarel_close_fg #0E2620;
@@ -50,33 +50,33 @@
 @define-color chamarel_faint_fg #E2EAE7;
 @define-color chamarel_min #FFB347;
 @define-color chamarel_max #1FB5A8;
-@define-color chamarel_min_off #F3D09C;
-@define-color chamarel_max_off #8FD0C7;
+@define-color chamarel_min_off #FBD8A5;
+@define-color chamarel_max_off #96D9D1;
 @define-color chamarel_min_hover #FFCA7E;
 @define-color chamarel_max_hover #62CBC2;
 @define-color chamarel_min_press #D49A40;
 @define-color chamarel_max_press #1C9B90;
 @define-color chamarel_close_press #C14D35;
-@define-color chamarel_close_off #E87A64;
+@define-color chamarel_close_off #EC7D68;
 @define-color chamarel_btn_fg #0E2620;
 @define-color chamarel_btn_fg_off #66625A;
 
 /* Title bars drawn by the applications themselves follow the labwc ones: the inactive one is
    quiet, so its text takes the quiet colour instead of the active title's. */
 headerbar:backdrop, headerbar:backdrop label, headerbar:backdrop image,
-.titlebar:backdrop, .titlebar:backdrop label, .titlebar:backdrop image { color: #4F4B44; }
-/* The default button of a title bar (a dialog's Open or Save) would take the accent, which is the
-   title bar's own colour by day (the ocean): it takes a light sea of its own, day and night. */
+.titlebar:backdrop, .titlebar:backdrop label, .titlebar:backdrop image { color: #66625A; }
+/* The default button of a title bar (a dialog's Open or Save) takes a role of its own, title-btn: the
+   accent by day, on a title bar of the window's own colour; a light sea at night. */
 /* adw-gtk3 styles title-bar buttons with stronger selectors; :not(.flat):not(.titlebutton) is
    stronger still, and true: a flat button and the window's own buttons are not ours to recolour. */
 headerbar button.suggested-action:not(.flat):not(.titlebutton),
 headerbar button.suggested-action:backdrop:not(.flat):not(.titlebutton) {
-  background-image: none; background-color: #BFE1CD; color: #0E2620; }
+  background-image: none; background-color: #1D6978; color: #FFFFFF; }
 headerbar button.suggested-action:hover:not(.flat):not(.titlebutton) {
-  background-image: none; background-color: #B2D4C0; color: #0E2620; }
+  background-image: none; background-color: #1B5F6B; color: #FFFFFF; }
 headerbar button.suggested-action:active:not(.flat):not(.titlebutton) {
-  background-image: none; background-color: #A6C7B3; color: #0E2620; }
-headerbar button.suggested-action:not(.flat):not(.titlebutton) label { color: #0E2620; }
+  background-image: none; background-color: #19565F; color: #FFFFFF; }
+headerbar button.suggested-action:not(.flat):not(.titlebutton) label { color: #FFFFFF; }
 /* The window's own buttons in a title bar drawn by the application (GTK 3 header bars, GTK 4
    window controls), as labwc draws them: three round buttons in the island's colours, minimize mango,
    maximize lagoon, close flamboyant and larger (14, 14 and 18 px in a 20 px button). The symbol is
@@ -95,7 +95,7 @@ headerbar button.titlebutton:backdrop:hover:not(.appmenu), headerbar button.titl
 /* The gradient ends in the circle's own colour, see-through: ending in transparent (black, see-through)
    would darken the edge into a rim. */
 headerbar button.titlebutton.minimize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #FFB347 6.4px, rgba(255,179,71,0) 7px); color: rgba(14,38,32,0.7); }
-headerbar button.titlebutton.minimize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #F3D09C 6.4px, rgba(243,208,156,0) 7px); color: rgba(102,98,90,0.7); }
+headerbar button.titlebutton.minimize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #FBD8A5 6.4px, rgba(251,216,165,0) 7px); color: rgba(102,98,90,0.7); }
 headerbar button.titlebutton.minimize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #FFCA7E 6.4px, rgba(255,202,126,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.minimize:not(.appmenu) image { color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.minimize:backdrop:not(.appmenu) image { color: rgba(102,98,90,0.7); }
@@ -103,7 +103,7 @@ headerbar button.titlebutton.minimize:hover:not(.appmenu) image { color: #0E2620
 headerbar button.titlebutton.minimize:active:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #D49A40 6.4px, rgba(212,154,64,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.minimize:active:not(.appmenu) image { color: #0E2620; }
 headerbar button.titlebutton.maximize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1FB5A8 6.4px, rgba(31,181,168,0) 7px); color: rgba(14,38,32,0.7); }
-headerbar button.titlebutton.maximize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #8FD0C7 6.4px, rgba(143,208,199,0) 7px); color: rgba(102,98,90,0.7); }
+headerbar button.titlebutton.maximize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #96D9D1 6.4px, rgba(150,217,209,0) 7px); color: rgba(102,98,90,0.7); }
 headerbar button.titlebutton.maximize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #62CBC2 6.4px, rgba(98,203,194,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.maximize:not(.appmenu) image { color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.maximize:backdrop:not(.appmenu) image { color: rgba(102,98,90,0.7); }
@@ -111,7 +111,7 @@ headerbar button.titlebutton.maximize:hover:not(.appmenu) image { color: #0E2620
 headerbar button.titlebutton.maximize:active:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1C9B90 6.4px, rgba(28,155,144,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.maximize:active:not(.appmenu) image { color: #0E2620; }
 headerbar button.titlebutton.close:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #E8553A 8.4px, rgba(232,85,58,0) 9px); color: rgba(14,38,32,0.7); }
-headerbar button.titlebutton.close:backdrop:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #E87A64 8.4px, rgba(232,122,100,0) 9px); color: rgba(102,98,90,0.7); }
+headerbar button.titlebutton.close:backdrop:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #EC7D68 8.4px, rgba(236,125,104,0) 9px); color: rgba(102,98,90,0.7); }
 headerbar button.titlebutton.close:hover:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #EF713E 8.4px, rgba(239,113,62,0) 9px); color: #0E2620; }
 headerbar button.titlebutton.close:not(.appmenu) image { color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.close:backdrop:not(.appmenu) image { color: rgba(102,98,90,0.7); }
@@ -124,17 +124,17 @@ headerbar button.titlebutton.close:active:not(.appmenu) image { color: #0E2620; 
    .default-decoration, as GTK 4's own dialogs have) would keep its colours in every state. */
 windowcontrols > button.minimize > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: #FFB347; color: rgba(14,38,32,0.7); }
-windowcontrols > button.minimize:backdrop > image { background-color: #F3D09C; color: rgba(102,98,90,0.7); }
+windowcontrols > button.minimize:backdrop > image { background-color: #FBD8A5; color: rgba(102,98,90,0.7); }
 windowcontrols > button.minimize:hover > image { background-color: #FFCA7E; color: #0E2620; }
 windowcontrols > button.minimize:active > image { background-color: #D49A40; color: #0E2620; }
 windowcontrols > button.maximize > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: #1FB5A8; color: rgba(14,38,32,0.7); }
-windowcontrols > button.maximize:backdrop > image { background-color: #8FD0C7; color: rgba(102,98,90,0.7); }
+windowcontrols > button.maximize:backdrop > image { background-color: #96D9D1; color: rgba(102,98,90,0.7); }
 windowcontrols > button.maximize:hover > image { background-color: #62CBC2; color: #0E2620; }
 windowcontrols > button.maximize:active > image { background-color: #1C9B90; color: #0E2620; }
 windowcontrols > button.close > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: #E8553A; color: rgba(14,38,32,0.7); }
-windowcontrols > button.close:backdrop > image { background-color: #E87A64; color: rgba(102,98,90,0.7); }
+windowcontrols > button.close:backdrop > image { background-color: #EC7D68; color: rgba(102,98,90,0.7); }
 windowcontrols > button.close:hover > image { background-color: #EF713E; color: #0E2620; }
 windowcontrols > button.close:active > image { background-color: #C14D35; color: #0E2620; }
 /* GTK 3: the symbols as small as labwc's in their circles: the icon theme's are drawn for a 16 px button. */
@@ -146,7 +146,7 @@ headerbar button.titlebutton.close:not(.appmenu) image { -gtk-icon-transform: sc
    that is off, and adw-gtk3's translucent accent would be the bar's colour on the bar. */
 headerbar button.suggested-action:disabled:not(.flat):not(.titlebutton),
 headerbar button.suggested-action:disabled:backdrop:not(.flat):not(.titlebutton) {
-  background-image: none; background-color: #BFE1CD; color: #0E2620; opacity: 0.55; }
+  background-image: none; background-color: #1D6978; color: #FFFFFF; opacity: 0.55; }
 
 /* Inside a window the parts read apart, as in the references: the sidebar in its own tone,
    the menu and tool bars in the window's, the content lightest, the location bar a pill.

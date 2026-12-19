@@ -5,4 +5,4 @@
 # selection in the command line take the terminal's selection colour. Read it from ~/.zshrc with
 #   source /usr/share/chamarel/zsh/chamarel-night.zsh
 # (Dodotux's shared zshrc does, when it is there).
-zle_highlight=('paste:bg=#256657' 'region:bg=#256657')
+zle_highlight=('paste:bg=#0A6568' 'region:bg=#0A6568')
