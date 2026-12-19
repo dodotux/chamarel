@@ -7,8 +7,8 @@
 # working tree, with DODOTUX_SNAPSHOT naming the snapshot. Exit 0 passed, 1 refused (said why), other
 # could not check. By what the commit changes, on the snapshot of what is being committed, never on the
 # working tree:
-#   - the theme check (tools/theme.py --check, a fraction of a second) for palette.json, theme/, icons/
-#     and the tool: every generated file is what the palette makes of its template, every pair holds;
+#   - the theme check (tools/theme.py --check, a fraction of a second) for palette.json, theme/, icons/,
+#     terminal/ and the tool: every generated file is what the palette makes of its template, every pair holds;
 #   - the tests of that tool (tools/test-theme.sh, a second) for the tool and its tests;
 #   - the tests of the release script (tools/test-release.sh, seconds) for the script and its tests.
 # Only these files of tools/: the rest of it is the check core, whose own tests run in the core.
@@ -24,7 +24,7 @@ stop() { echo "pre-commit: $*" >&2; exit 2; }
 # Each trigger asks git about its own paths: a rename counts at both ends, any name as it is.
 changes() { ! git diff --cached --quiet --no-renames -- "$@"; }
 theme=; release=
-if changes palette.json theme/ icons/ tools/theme.py tools/test-theme.sh; then theme=1; fi
+if changes palette.json theme/ icons/ terminal/ tools/theme.py tools/test-theme.sh; then theme=1; fi
 if changes tools/release.sh tools/test-release.sh; then release=1; fi
 [ -n "$theme$release" ] || exit 0
 # Logs outside the snapshot: nothing written from the index decides where they go.
