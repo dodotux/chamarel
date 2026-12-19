@@ -9,7 +9,7 @@ window.button.spacing: 2
 window.button.hover.bg.corner-radius: 11
 window.label.text.justify: left
 window.active.title.bg.color: #F8F6F2
-window.inactive.title.bg.color: #F8F6F2
+window.inactive.title.bg.color: #EAE7E1
 window.active.label.text.color: #0E2620
 window.inactive.label.text.color: #66625A
 window.active.border.color: #8F8A82
@@ -17,11 +17,11 @@ window.inactive.border.color: #D8D3CA
 window.active.button.unpressed.image.color: #0E2620
 window.inactive.button.unpressed.image.color: #66625A
 window.active.indicator.toggled-keybind.color: #C77B14
-window.active.shadow.size: 20
-window.inactive.shadow.size: 12
-window.active.shadow.color: #0E262033
-window.inactive.shadow.color: #0E262022
-window.active.shadow.offset.y: 4
+window.active.shadow.size: 24
+window.inactive.shadow.size: 8
+window.active.shadow.color: #0E262040
+window.inactive.shadow.color: #0E262018
+window.active.shadow.offset.y: 6
 window.inactive.shadow.offset.y: 2
 # The buttons themselves are SVG files beside this themerc (buttons.in), each with its own hover file,
 # so labwc draws no hover overlay; the colours above are labwc's fallback.

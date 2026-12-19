@@ -62,6 +62,13 @@
 
 /* Title bars drawn by the applications themselves follow the labwc ones: the inactive one is
    quiet, so its text takes the quiet colour instead of the active title's. */
+/* An inactive window takes a step of tone, as its title bar (title): its own background (menu bar, tool
+   bar) and its sidebars; what it shows (lists, text, documents) keeps the view colour. With title bars of
+   the window's own colour this, the faded buttons and the smaller shadow tell an inactive window apart. */
+window.background:backdrop,
+window.background:backdrop .sidebar:not(.view),
+window.background:backdrop .sidebar .view:not(:selected),
+window.background:backdrop placessidebar list { background-color: @@title@@; }
 headerbar:backdrop, headerbar:backdrop label, headerbar:backdrop image,
 .titlebar:backdrop, .titlebar:backdrop label, .titlebar:backdrop image { color: @@title-fg-off@@; }
 /* The default button of a title bar (a dialog's Open or Save) takes a role of its own, title-btn: the

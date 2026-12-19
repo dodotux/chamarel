@@ -16,11 +16,11 @@ window.inactive.border.color: @@border@@
 window.active.button.unpressed.image.color: @@title-fg@@
 window.inactive.button.unpressed.image.color: @@title-fg-off@@
 window.active.indicator.toggled-keybind.color: @@attention@@
-window.active.shadow.size: 20
-window.inactive.shadow.size: 12
-window.active.shadow.color: @@shadow/33@@
-window.inactive.shadow.color: @@shadow/22@@
-window.active.shadow.offset.y: 4
+window.active.shadow.size: 24
+window.inactive.shadow.size: 8
+window.active.shadow.color: @@shadow/40@@
+window.inactive.shadow.color: @@shadow/18@@
+window.active.shadow.offset.y: 6
 window.inactive.shadow.offset.y: 2
 # The buttons themselves are SVG files beside this themerc (buttons.in), each with its own hover file,
 # so labwc draws no hover overlay; the colours above are labwc's fallback.

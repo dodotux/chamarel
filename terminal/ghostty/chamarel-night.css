@@ -48,9 +48,9 @@ windowcontrols > button.minimize > image { -gtk-icon-transform: translateY(-2px)
 windowcontrols > button.minimize > image { background-color: #FFB347; color: rgba(14,38,32,0.7); }
 windowcontrols > button.maximize > image { background-color: #1FB5A8; color: rgba(14,38,32,0.7); }
 windowcontrols > button.close > image { background-color: #E8553A; color: rgba(14,38,32,0.7); }
-windowcontrols > button.minimize:backdrop > image { background-color: #887040; color: rgba(184,195,195,0.7); }
-windowcontrols > button.maximize:backdrop > image { background-color: #23716C; color: rgba(184,195,195,0.7); }
-windowcontrols > button.close:backdrop > image { background-color: #B84E3A; color: rgba(184,195,195,0.7); }
+windowcontrols > button.minimize:backdrop > image { background-color: #565238; color: rgba(184,195,195,0.7); }
+windowcontrols > button.maximize:backdrop > image { background-color: #1E5350; color: rgba(184,195,195,0.7); }
+windowcontrols > button.close:backdrop > image { background-color: #5B3C35; color: rgba(184,195,195,0.7); }
 windowcontrols > button.minimize:hover > image { background-color: #FFCA7E; color: #0E2620; }
 windowcontrols > button.maximize:hover > image { background-color: #62CBC2; color: #0E2620; }
 windowcontrols > button.close:hover > image { background-color: #EF713E; color: #0E2620; }

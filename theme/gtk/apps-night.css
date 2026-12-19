@@ -14,11 +14,11 @@
 @define-color view_bg_color #172A2B;
 @define-color view_fg_color #F5EFE3;
 @define-color headerbar_bg_color #26393A;
-@define-color headerbar_backdrop_color #26393A;
+@define-color headerbar_backdrop_color #1E3233;
 @define-color headerbar_fg_color #F5EFE3;
 @define-color headerbar_border_color #495E5E;
 @define-color sidebar_bg_color #26393A;
-@define-color sidebar_backdrop_color #26393A;
+@define-color sidebar_backdrop_color #1E3233;
 @define-color sidebar_fg_color #F5EFE3;
 @define-color sidebar_border_color #495E5E;
 @define-color popover_bg_color #26393A;
@@ -50,19 +50,26 @@
 @define-color chamarel_faint_fg #B8C3C3;
 @define-color chamarel_min #FFB347;
 @define-color chamarel_max #1FB5A8;
-@define-color chamarel_min_off #887040;
-@define-color chamarel_max_off #23716C;
+@define-color chamarel_min_off #565238;
+@define-color chamarel_max_off #1E5350;
 @define-color chamarel_min_hover #FFCA7E;
 @define-color chamarel_max_hover #62CBC2;
 @define-color chamarel_min_press #D49A40;
 @define-color chamarel_max_press #1C9B90;
 @define-color chamarel_close_press #C14D35;
-@define-color chamarel_close_off #B84E3A;
+@define-color chamarel_close_off #5B3C35;
 @define-color chamarel_btn_fg #0E2620;
 @define-color chamarel_btn_fg_off #B8C3C3;
 
 /* Title bars drawn by the applications themselves follow the labwc ones: the inactive one is
    quiet, so its text takes the quiet colour instead of the active title's. */
+/* An inactive window takes a step of tone, as its title bar (title): its own background (menu bar, tool
+   bar) and its sidebars; what it shows (lists, text, documents) keeps the view colour. With title bars of
+   the window's own colour this, the faded buttons and the smaller shadow tell an inactive window apart. */
+window.background:backdrop,
+window.background:backdrop .sidebar:not(.view),
+window.background:backdrop .sidebar .view:not(:selected),
+window.background:backdrop placessidebar list { background-color: #1E3233; }
 headerbar:backdrop, headerbar:backdrop label, headerbar:backdrop image,
 .titlebar:backdrop, .titlebar:backdrop label, .titlebar:backdrop image { color: #A4AFAF; }
 /* The default button of a title bar (a dialog's Open or Save) takes a role of its own, title-btn: the
@@ -95,7 +102,7 @@ headerbar button.titlebutton:backdrop:hover:not(.appmenu), headerbar button.titl
 /* The gradient ends in the circle's own colour, see-through: ending in transparent (black, see-through)
    would darken the edge into a rim. */
 headerbar button.titlebutton.minimize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #FFB347 6.4px, rgba(255,179,71,0) 7px); color: rgba(14,38,32,0.7); }
-headerbar button.titlebutton.minimize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #887040 6.4px, rgba(136,112,64,0) 7px); color: rgba(184,195,195,0.7); }
+headerbar button.titlebutton.minimize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #565238 6.4px, rgba(86,82,56,0) 7px); color: rgba(184,195,195,0.7); }
 headerbar button.titlebutton.minimize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #FFCA7E 6.4px, rgba(255,202,126,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.minimize:not(.appmenu) image { color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.minimize:backdrop:not(.appmenu) image { color: rgba(184,195,195,0.7); }
@@ -103,7 +110,7 @@ headerbar button.titlebutton.minimize:hover:not(.appmenu) image { color: #0E2620
 headerbar button.titlebutton.minimize:active:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #D49A40 6.4px, rgba(212,154,64,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.minimize:active:not(.appmenu) image { color: #0E2620; }
 headerbar button.titlebutton.maximize:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1FB5A8 6.4px, rgba(31,181,168,0) 7px); color: rgba(14,38,32,0.7); }
-headerbar button.titlebutton.maximize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #23716C 6.4px, rgba(35,113,108,0) 7px); color: rgba(184,195,195,0.7); }
+headerbar button.titlebutton.maximize:backdrop:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1E5350 6.4px, rgba(30,83,80,0) 7px); color: rgba(184,195,195,0.7); }
 headerbar button.titlebutton.maximize:hover:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #62CBC2 6.4px, rgba(98,203,194,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.maximize:not(.appmenu) image { color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.maximize:backdrop:not(.appmenu) image { color: rgba(184,195,195,0.7); }
@@ -111,7 +118,7 @@ headerbar button.titlebutton.maximize:hover:not(.appmenu) image { color: #0E2620
 headerbar button.titlebutton.maximize:active:not(.appmenu) { background-image: radial-gradient(circle 7px at center, #1C9B90 6.4px, rgba(28,155,144,0) 7px); color: #0E2620; }
 headerbar button.titlebutton.maximize:active:not(.appmenu) image { color: #0E2620; }
 headerbar button.titlebutton.close:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #E8553A 8.4px, rgba(232,85,58,0) 9px); color: rgba(14,38,32,0.7); }
-headerbar button.titlebutton.close:backdrop:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #B84E3A 8.4px, rgba(184,78,58,0) 9px); color: rgba(184,195,195,0.7); }
+headerbar button.titlebutton.close:backdrop:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #5B3C35 8.4px, rgba(91,60,53,0) 9px); color: rgba(184,195,195,0.7); }
 headerbar button.titlebutton.close:hover:not(.appmenu) { background-image: radial-gradient(circle 9px at center, #EF713E 8.4px, rgba(239,113,62,0) 9px); color: #0E2620; }
 headerbar button.titlebutton.close:not(.appmenu) image { color: rgba(14,38,32,0.7); }
 headerbar button.titlebutton.close:backdrop:not(.appmenu) image { color: rgba(184,195,195,0.7); }
@@ -124,17 +131,17 @@ headerbar button.titlebutton.close:active:not(.appmenu) image { color: #0E2620; 
    .default-decoration, as GTK 4's own dialogs have) would keep its colours in every state. */
 windowcontrols > button.minimize > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: #FFB347; color: rgba(14,38,32,0.7); }
-windowcontrols > button.minimize:backdrop > image { background-color: #887040; color: rgba(184,195,195,0.7); }
+windowcontrols > button.minimize:backdrop > image { background-color: #565238; color: rgba(184,195,195,0.7); }
 windowcontrols > button.minimize:hover > image { background-color: #FFCA7E; color: #0E2620; }
 windowcontrols > button.minimize:active > image { background-color: #D49A40; color: #0E2620; }
 windowcontrols > button.maximize > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: #1FB5A8; color: rgba(14,38,32,0.7); }
-windowcontrols > button.maximize:backdrop > image { background-color: #23716C; color: rgba(184,195,195,0.7); }
+windowcontrols > button.maximize:backdrop > image { background-color: #1E5350; color: rgba(184,195,195,0.7); }
 windowcontrols > button.maximize:hover > image { background-color: #62CBC2; color: #0E2620; }
 windowcontrols > button.maximize:active > image { background-color: #1C9B90; color: #0E2620; }
 windowcontrols > button.close > image { border-radius: 100%; box-shadow: none; background-image: none;
   background-color: #E8553A; color: rgba(14,38,32,0.7); }
-windowcontrols > button.close:backdrop > image { background-color: #B84E3A; color: rgba(184,195,195,0.7); }
+windowcontrols > button.close:backdrop > image { background-color: #5B3C35; color: rgba(184,195,195,0.7); }
 windowcontrols > button.close:hover > image { background-color: #EF713E; color: #0E2620; }
 windowcontrols > button.close:active > image { background-color: #C14D35; color: #0E2620; }
 /* GTK 3: the symbols as small as labwc's in their circles: the icon theme's are drawn for a 16 px button. */
