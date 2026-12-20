@@ -12,7 +12,7 @@ window.active.title.bg.color: #26393A
 window.inactive.title.bg.color: #1E3233
 window.active.label.text.color: #F5EFE3
 window.inactive.label.text.color: #A4AFAF
-window.active.border.color: #7B705E
+window.active.border.color: #6F8586
 window.inactive.border.color: #495E5E
 window.active.button.unpressed.image.color: #F5EFE3
 window.inactive.button.unpressed.image.color: #A4AFAF
