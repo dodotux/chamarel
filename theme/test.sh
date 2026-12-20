@@ -11,9 +11,9 @@
 #   - the labwc themerc holds no unfilled role and no line labwc cannot read as "key: value";
 #   - every title-bar button labwc looks for is there, at rest and under the pointer, active and
 #     inactive, as well-formed SVG: a circle of its colour (minimize mango, maximize lagoon, close
-#     flamboyant and larger), faded on an inactive window and a step lighter under the pointer, with its
-#     symbol btn-fg at 0.7 at rest and whole under the pointer (btn-fg-off at 0.7 when inactive), as
-#     the theme's apps.css of the same palette variant names them;
+#     flamboyant and larger), faded on an inactive window and a step lighter under the pointer, with no
+#     symbol at rest and its symbol under the pointer in a darker tone of its own hue (min-sym, max-sym,
+#     close-sym), as the theme's apps.css of the same palette variant names them;
 #   - GTK 3 header bars are 32 px (33 with the bottom border): measured in real windows under
 #     Labwc (Debian's, headless): one with a button, a search entry and room for a subtitle, one
 #     with a subtitle shown, the file chooser's and one in a stack that is its window's title bar
@@ -29,10 +29,11 @@
 #     colour of the state the widget is in;
 #   - the window's buttons of a GTK 3 and a GTK 4 title bar are read by their own shape, drawn alone:
 #     the colour most of each circle has is its colour in its state (faded when the bar is unfocused,
-#     a step lighter under the pointer, unfocused too, a step darker pressed), a symbol is drawn on it in its colour (the
-#     colour inside farthest from the circle's lies on the way to the symbol's colour at its opacity
-#     over the circle, and GTK styles it so: btn-fg at 0.7 at rest, whole under the pointer,
-#     btn-fg-off at 0.7 unfocused), a GTK 3 circle's edge has no rim of black (drawn on white four
+#     a step lighter under the pointer, unfocused too, a step darker pressed); at rest, focused or not,
+#     no symbol is drawn on it (no colour inside lies off the circle's) and GTK styles the symbol
+#     see-through; under the pointer and pressed a symbol is drawn in a darker tone of the button's
+#     own hue (the colour inside farthest from the circle's lies on the way to min-sym, max-sym or
+#     close-sym, pressed *-sym-press, and GTK styles it so, whole), a GTK 3 circle's edge has no rim of black (drawn on white four
 #     times over), close is wider than the other two by 3 px or more; they
 #     stand 24 px apart, centre to centre (the session's layout, minimize, maximize, close);
 #   - a button in a GTK 4 title bar stands in its middle, as far from the top as from the bottom (GTK 3's
@@ -96,11 +97,11 @@ for t in $themes; do
 			! grep -q '@@' "$f" || { echo "$t: $b-$s.svg has an unfilled role"; exit 1; }
 		done
 	done
-	# Each button is a circle of its colour with its symbol, as the GTK title bars draw them (the
-	# colours the theme's apps.css names, of the same palette variant as its labwc buttons): at rest the
-	# symbol is btn-fg at 0.7 (B2, as the palette writes 0.7), under the pointer whole on a circle a
-	# step lighter (*-hover); an inactive window's circle is faded and its symbol btn-fg-off at 0.7,
-	# its hover the same lighter step; close the larger circle; each button 22 px wide in a 22 x 26
+	# Each button is a circle of its colour, as the GTK title bars draw them (the colours the theme's
+	# apps.css names, of the same palette variant as its labwc buttons): at rest a clean circle, no
+	# symbol; under the pointer a circle a step lighter (*-hover) with its symbol whole in its own deep
+	# tone (*-sym); an inactive window's circle is faded with no symbol, its hover the same lighter step
+	# with the symbol; close the larger circle; each button 22 px wide in a 22 x 26
 	# view box, 2 px apart (centres 24 px apart, as GTK's).
 	rc=0; bad=$(python3 - "/usr/share/themes/$t" <<'EOF'
 import re, sys
@@ -112,16 +113,17 @@ want_r = {"iconify": "7", "max": "7", "max_toggled": "7", "close": "9"}
 role = {"iconify": "min", "max": "max", "max_toggled": "max", "close": "close"}
 bad = []
 for b, r in want_r.items():
-    for s, fill, stroke in (("active", c(role[b]), c("btn_fg") + "B2"), ("hover-active", c(role[b] + "_hover"), c("btn_fg")),
-                            ("inactive", c(role[b] + "_off"), c("btn_fg_off") + "B2"), ("hover-inactive", c(role[b] + "_hover"), c("btn_fg"))):
+    sym = c(role[b] + "_sym")
+    for s, fill, strokes_want in (("active", c(role[b]), set()), ("hover-active", c(role[b] + "_hover"), {sym}),
+                                  ("inactive", c(role[b] + "_off"), set()), ("hover-inactive", c(role[b] + "_hover"), {sym})):
         name = f"{b}_hover-{s[6:]}" if s.startswith("hover") else f"{b}-{s}"
         root = ET.parse(f"{d}/labwc/{name}.svg").getroot()
         circles = [e for e in root.iter() if e.tag.endswith("circle")]
         strokes = {e.get("stroke", "").upper() for e in root.iter() if e.get("stroke")}
         if len(circles) != 1 or circles[0].get("fill", "").upper() != fill or circles[0].get("r") != r:
             bad.append(f"{name}: circle {[(e.get('fill'), e.get('r')) for e in circles]}, want {fill} r {r}")
-        if strokes != {stroke}:
-            bad.append(f"{name}: symbol {sorted(strokes)}, want {stroke}")
+        if strokes != strokes_want or (not strokes_want and len(list(root)) != 1):
+            bad.append(f"{name}: symbol {sorted(strokes)}, want {sorted(strokes_want) or 'none'}")
         if root.get("viewBox") != "0 0 22 26" or (circles and circles[0].get("cx") != "11"):
             bad.append(f"{name}: viewBox {root.get('viewBox')}, cx {circles[0].get('cx') if circles else None}, want 0 0 22 26 and 11")
 # 22 px buttons 2 px apart: their centres 24 px apart, as GTK's
@@ -446,19 +448,21 @@ def on_line(p, circle, fg, alpha):
 
 def button_wants(widget, flags, on, off, lookup):
     # what a window's button should show in its state: its circle, and its symbol's colour and
-    # opacity (btn-fg at 0.7 at rest, whole under the pointer; faded circles and btn-fg-off at 0.7
-    # when inactive)
+    # opacity (none at rest, focused or not; a darker tone of its own hue, whole, under the pointer,
+    # a step deeper pressed)
     state = ("press" if flags & Gtk.StateFlags.ACTIVE else "hover" if flags & Gtk.StateFlags.PRELIGHT
              else "backdrop" if flags & Gtk.StateFlags.BACKDROP else "rest")
     circle = lookup(widget, {"backdrop": off, "hover": HOVER[on], "press": PRESS[on]}.get(state, on))
-    fg = lookup(widget, "chamarel_btn_fg_off" if state == "backdrop" else "chamarel_btn_fg")
-    return state, circle, (fg, 1.0 if state in ("hover", "press") else 0.7)
+    sym = lookup(widget, on + ("_sym_press" if state == "press" else "_sym"))
+    return state, circle, (sym, 1.0 if state in ("hover", "press") else 0.0)
 
 
 def judge_buttons(read):
     # "wbuttons" when each of minimize, maximize and close is a circle of its colour in its state,
-    # its symbol is drawn on it in the colour its state wants (the colour inside farthest from the
-    # circle's lies on the way to fg at its opacity over the circle, and GTK styles the symbol so),
+    # its symbol is drawn on it as its state wants: at rest none (no colour inside lies more than 6
+    # off the circle's, and GTK styles the symbol see-through), under the pointer and pressed in its
+    # own darker tone (the colour inside farthest from the circle's lies on the way to fg over the
+    # circle, and GTK styles the symbol so, whole),
     # its edge lies between the circle's colour and white (drawn on white: no rim of black) and close
     # is wider than the other two by 3 px or more
     widths = {}
@@ -467,10 +471,16 @@ def judge_buttons(read):
             return f"no{cls}colours"
         if got != circle:
             return f"nocircle({cls},{state},{hx(got)},want:{hx(circle)})"
-        if dark is None or not on_line(dark, got, fg, alpha):
-            return f"nosymboldrawn({cls},{state},{hx(dark)},circle:{hx(got)},want:{hx(fg)}/{alpha})"
-        if symbol is None or symbol[0] != fg or abs(symbol[1] - alpha) > 0.01:
-            return f"nosymbol({cls},{state},{symbol},want:{hx(fg)}/{alpha})"
+        if alpha == 0:
+            if dark is None or max(abs(a - b) for a, b in zip(dark, got)) > 6:
+                return f"symbolatrest({cls},{state},{hx(dark)},circle:{hx(got)})"
+            if symbol is None or symbol[1] > 0.01:
+                return f"symbolstyledatrest({cls},{state},{symbol})"
+        else:
+            if dark is None or not on_line(dark, got, fg, alpha):
+                return f"nosymboldrawn({cls},{state},{hx(dark)},circle:{hx(got)},want:{hx(fg)}/{alpha})"
+            if symbol is None or symbol[0] != fg or abs(symbol[1] - alpha) > 0.01:
+                return f"nosymbol({cls},{state},{symbol},want:{hx(fg)}/{alpha})"
         off, worst = off_white_line(edge, got) if edge else (None, None)
         if off is None or off > 10:
             return f"norim({cls},{state},edge:{hx(worst)},off:{off if off is None else round(off)},circle:{hx(got)})"
@@ -681,7 +691,7 @@ cat > "$run/accent4.py" <<'EOF'
 # Print twenty words: "accent" when GTK 4 draws a suggested button in the theme's accent colour
 # (the middle of a button without a label is its background), "hb33" when the window's header bar is
 # 33 px, "centred" when a button in it stands in its middle, "wbuttons" when its window buttons are
-# their round colours with their soft symbols and close is the widest, "text" when an .accent label is in the accent colour
+# their round colours, clean at rest, and close is the widest, "text" when an .accent label is in the accent colour
 # (the middle of a large "I", inside its stem), "bars" when the header bars of more windows, each
 # with something else in it, are 33 px, "middle" when those things and the close button stand in
 # their bars' middle, "subin" when a subtitle's glyphs lie inside its bar, "gap24" when the window's
@@ -994,8 +1004,9 @@ def on_line(p, circle, fg, alpha):
 
 
 def window_buttons(bar):
-    # as GTK 3's (bars.py): each button's image is its circle with its symbol drawn in its colour,
-    # close the widest (no gradient here, so no rim to look for)
+    # as GTK 3's (bars.py): each button's image is its circle, clean at rest, with its symbol drawn
+    # in a darker tone of its own hue under the pointer and pressed; close the widest (no gradient here, so no
+    # rim to look for)
     read = {}
     for cls, (on, off) in BUTTONS.items():
         b = find_style(bar, cls)
@@ -1006,10 +1017,10 @@ def window_buttons(bar):
         state = ("press" if flags & Gtk.StateFlags.ACTIVE else "hover" if flags & Gtk.StateFlags.PRELIGHT
                  else "backdrop" if flags & Gtk.StateFlags.BACKDROP else "rest")
         circle = looked_up(b, {"backdrop": off, "hover": HOVER[on], "press": PRESS[on]}.get(state, on))
-        fg = looked_up(b, "chamarel_btn_fg_off" if state == "backdrop" else "chamarel_btn_fg")
+        fg = looked_up(b, on + ("_sym_press" if state == "press" else "_sym"))
         if circle is None or fg is None:
             return f"no{cls}colours"
-        alpha = 1.0 if state in ("hover", "press") else 0.7
+        alpha = 1.0 if state in ("hover", "press") else 0.0
         c = image.get_color()
         symbol = tuple(round(v * 255) for v in (c.red, c.green, c.blue))
         at, w, h = image_pixels(image)
@@ -1024,9 +1035,14 @@ def window_buttons(bar):
         dark = max(inside, key=lambda p: sum(abs(a - b) for a, b in zip(p, got)))
         if got != circle:
             return "nocircle(%s,%s,%02X%02X%02X,want:%02X%02X%02X)" % ((cls, state) + got + circle)
-        if not on_line(dark, got, fg, alpha):
+        if alpha == 0:
+            if max(abs(a - b) for a, b in zip(dark, got)) > 6:
+                return "symbolatrest(%s,%s,%02X%02X%02X,circle:%02X%02X%02X)" % ((cls, state) + dark + got)
+            if c.alpha > 0.01:
+                return "symbolstyledatrest(%s,%s,%.2f)" % (cls, state, c.alpha)
+        elif not on_line(dark, got, fg, alpha):
             return "nosymboldrawn(%s,%s,%02X%02X%02X,circle:%02X%02X%02X,want:%02X%02X%02X/%.1f)" % ((cls, state) + dark + got + fg + (alpha,))
-        if symbol != fg or abs(c.alpha - alpha) > 0.01:
+        elif symbol != fg or abs(c.alpha - alpha) > 0.01:
             return "nosymbol(%s,%s,%02X%02X%02X/%.2f,want:%02X%02X%02X/%.2f)" % ((cls, state) + symbol + (c.alpha,) + fg + (alpha,))
         read[cls] = width
     if not all(read["close"] >= read[c] + 3 for c in ("minimize", "maximize")):

@@ -37,26 +37,27 @@ tabbar windowcontrols > button.close { min-height: 20px; min-width: 20px; paddin
    rules draw them (theme/gtk/apps.css.in, titlebars4.css): libadwaita paints the circle on the image
    inside a window button, not on the button, so the circle is the image's background and its size the
    icon's and its padding, 10 + 2 + 2 = 14 px, close 12 + 3 + 3 = 18 px; buttons of 20 px, 2 px each
-   side, stand 24 px apart. The symbol is dark: softer at rest, whole under the pointer and pressed. An
-   inactive window fades the circles; under the pointer a circle lights up a step, pressed it darkens a
+   side, stand 24 px apart. At rest the circles are clean; under the pointer the symbol shows in a
+   darker tone of the circle's own hue (min-sym, max-sym, close-sym), pressed a step deeper
+   (*-sym-press), as the Mac's. An inactive window fades the circles; under the pointer a circle lights up a step, pressed it darkens a
    step. One selector a state, the same strength each, the later winning: at rest, inactive, under the
    pointer (an inactive window's too, as labwc's), pressed. */
 windowcontrols > button > image { background-image: none; box-shadow: none; border-radius: 100%;
   padding: 2px; -gtk-icon-size: 10px; }
 windowcontrols > button.close > image { padding: 3px; -gtk-icon-size: 12px; }
 windowcontrols > button.minimize > image { -gtk-icon-transform: translateY(-2px); }
-windowcontrols > button.minimize > image { background-color: #FFB347; color: rgba(14,38,32,0.7); }
-windowcontrols > button.maximize > image { background-color: #1FB5A8; color: rgba(14,38,32,0.7); }
-windowcontrols > button.close > image { background-color: #E8553A; color: rgba(14,38,32,0.7); }
-windowcontrols > button.minimize:backdrop > image { background-color: #565238; color: rgba(184,195,195,0.7); }
-windowcontrols > button.maximize:backdrop > image { background-color: #1E5350; color: rgba(184,195,195,0.7); }
-windowcontrols > button.close:backdrop > image { background-color: #5B3C35; color: rgba(184,195,195,0.7); }
-windowcontrols > button.minimize:hover > image { background-color: #FFCA7E; color: #0E2620; }
-windowcontrols > button.maximize:hover > image { background-color: #62CBC2; color: #0E2620; }
-windowcontrols > button.close:hover > image { background-color: #EF713E; color: #0E2620; }
-windowcontrols > button.minimize:active > image { background-color: #D49A40; color: #0E2620; }
-windowcontrols > button.maximize:active > image { background-color: #1C9B90; color: #0E2620; }
-windowcontrols > button.close:active > image { background-color: #C14D35; color: #0E2620; }
+windowcontrols > button.minimize > image { background-color: #FFB347; color: transparent; }
+windowcontrols > button.maximize > image { background-color: #1FB5A8; color: transparent; }
+windowcontrols > button.close > image { background-color: #E8553A; color: transparent; }
+windowcontrols > button.minimize:backdrop > image { background-color: #565238; color: transparent; }
+windowcontrols > button.maximize:backdrop > image { background-color: #1E5350; color: transparent; }
+windowcontrols > button.close:backdrop > image { background-color: #5B3C35; color: transparent; }
+windowcontrols > button.minimize:hover > image { background-color: #FFCA7E; color: #6B4300; }
+windowcontrols > button.maximize:hover > image { background-color: #62CBC2; color: #015A53; }
+windowcontrols > button.close:hover > image { background-color: #EF713E; color: #901500; }
+windowcontrols > button.minimize:active > image { background-color: #D49A40; color: #422700; }
+windowcontrols > button.maximize:active > image { background-color: #1C9B90; color: #003632; }
+windowcontrols > button.close:active > image { background-color: #C14D35; color: #530400; }
 /* One tab: no close button, as a window with one tab is the window, closed by its own button. A tab
    box holds a separator and a tabboxchild for each tab, then two indicators: exactly 4 children is one
    tab, and its tabboxchild is then within the first two and within the last four, in whichever order a

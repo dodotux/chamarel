@@ -36,26 +36,27 @@ tabbar windowcontrols > button.close { min-height: 20px; min-width: 20px; paddin
    rules draw them (theme/gtk/apps.css.in, titlebars4.css): libadwaita paints the circle on the image
    inside a window button, not on the button, so the circle is the image's background and its size the
    icon's and its padding, 10 + 2 + 2 = 14 px, close 12 + 3 + 3 = 18 px; buttons of 20 px, 2 px each
-   side, stand 24 px apart. The symbol is dark: softer at rest, whole under the pointer and pressed. An
-   inactive window fades the circles; under the pointer a circle lights up a step, pressed it darkens a
+   side, stand 24 px apart. At rest the circles are clean; under the pointer the symbol shows in a
+   darker tone of the circle's own hue (min-sym, max-sym, close-sym), pressed a step deeper
+   (*-sym-press), as the Mac's. An inactive window fades the circles; under the pointer a circle lights up a step, pressed it darkens a
    step. One selector a state, the same strength each, the later winning: at rest, inactive, under the
    pointer (an inactive window's too, as labwc's), pressed. */
 windowcontrols > button > image { background-image: none; box-shadow: none; border-radius: 100%;
   padding: 2px; -gtk-icon-size: 10px; }
 windowcontrols > button.close > image { padding: 3px; -gtk-icon-size: 12px; }
 windowcontrols > button.minimize > image { -gtk-icon-transform: translateY(-2px); }
-windowcontrols > button.minimize > image { background-color: @@min@@; color: @@btn-fg rgba 0.7@@; }
-windowcontrols > button.maximize > image { background-color: @@max@@; color: @@btn-fg rgba 0.7@@; }
-windowcontrols > button.close > image { background-color: @@close@@; color: @@btn-fg rgba 0.7@@; }
-windowcontrols > button.minimize:backdrop > image { background-color: @@min-off@@; color: @@btn-fg-off rgba 0.7@@; }
-windowcontrols > button.maximize:backdrop > image { background-color: @@max-off@@; color: @@btn-fg-off rgba 0.7@@; }
-windowcontrols > button.close:backdrop > image { background-color: @@close-off@@; color: @@btn-fg-off rgba 0.7@@; }
-windowcontrols > button.minimize:hover > image { background-color: @@min-hover@@; color: @@btn-fg@@; }
-windowcontrols > button.maximize:hover > image { background-color: @@max-hover@@; color: @@btn-fg@@; }
-windowcontrols > button.close:hover > image { background-color: @@close-hover@@; color: @@btn-fg@@; }
-windowcontrols > button.minimize:active > image { background-color: @@min-press@@; color: @@btn-fg@@; }
-windowcontrols > button.maximize:active > image { background-color: @@max-press@@; color: @@btn-fg@@; }
-windowcontrols > button.close:active > image { background-color: @@close-press@@; color: @@btn-fg@@; }
+windowcontrols > button.minimize > image { background-color: @@min@@; color: transparent; }
+windowcontrols > button.maximize > image { background-color: @@max@@; color: transparent; }
+windowcontrols > button.close > image { background-color: @@close@@; color: transparent; }
+windowcontrols > button.minimize:backdrop > image { background-color: @@min-off@@; color: transparent; }
+windowcontrols > button.maximize:backdrop > image { background-color: @@max-off@@; color: transparent; }
+windowcontrols > button.close:backdrop > image { background-color: @@close-off@@; color: transparent; }
+windowcontrols > button.minimize:hover > image { background-color: @@min-hover@@; color: @@min-sym@@; }
+windowcontrols > button.maximize:hover > image { background-color: @@max-hover@@; color: @@max-sym@@; }
+windowcontrols > button.close:hover > image { background-color: @@close-hover@@; color: @@close-sym@@; }
+windowcontrols > button.minimize:active > image { background-color: @@min-press@@; color: @@min-sym-press@@; }
+windowcontrols > button.maximize:active > image { background-color: @@max-press@@; color: @@max-sym-press@@; }
+windowcontrols > button.close:active > image { background-color: @@close-press@@; color: @@close-sym-press@@; }
 /* One tab: no close button, as a window with one tab is the window, closed by its own button. A tab
    box holds a separator and a tabboxchild for each tab, then two indicators: exactly 4 children is one
    tab, and its tabboxchild is then within the first two and within the last four, in whichever order a
