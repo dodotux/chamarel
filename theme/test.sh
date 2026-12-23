@@ -45,6 +45,9 @@
 #   - a button in a menu the panel opens (the sound menu's previous, play and next) is the shell's
 #     button with its symbol in the shell's text, not a plate of the applications' layer (GTK 3,
 #     read from the style);
+#   - a panel comes to rest after a change of font: a window that handles its style as xfce4-panel's does
+#     (its own CSS taken off and put back on every change of style) gets no more changes once the new
+#     font is in, where a transition of the theme's would start the next one for ever (GTK 3);
 #   - the default button of a title bar (the file chooser's Open) is drawn in the theme's title-btn
 #     with its label in title-btn-fg, a step darker under the pointer and two pressed, not in the
 #     accent, which is the bar's own colour by day (GTK 3; measured in an unfocused window);
@@ -158,6 +161,81 @@ for e in errors:
 sys.exit(1 if errors else 0)
 EOF
 	done
+done
+
+echo "panel at rest"
+panel=$(mktemp -d)
+cat > "$panel/panel.py" <<'EOF'
+# Print how often the style of a panel's window changed in the 1.5 s from a change of the font, and in the
+# 3 s after them. The window does what xfce4-panel 4.20's does whenever its style changes
+# (panel_base_window_reset_background_css): takes its own CSS off, reads the background, puts CSS back.
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk
+
+
+class Panel(Gtk.Window):
+    __gtype_name__ = "Panel"
+    changes = 0
+    css = None
+
+    def do_style_updated(self):
+        Gtk.Window.do_style_updated(self)
+        self.changes += 1
+        if self.css is None:
+            return
+        context = self.get_style_context()
+        context.remove_provider(self.css)
+        background = context.get_property("background-color", Gtk.StateFlags.NORMAL)
+        self.css.load_from_data((".xfce4-panel.background { border-style: solid none none none; "
+                                 "border-width: 1px; border-color: shade(%s, 0.7); }" % background.to_string()).encode())
+        context.add_provider(self.css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+
+settings = Gtk.Settings.get_default()
+settings.set_property("gtk-font-name", "Noto Sans 10")
+window = Panel()
+window.css = Gtk.CssProvider()
+for c in ("panel", "xfce4-panel"):
+    window.get_style_context().add_class(c)
+window.add(Gtk.Button(label="Menu"))
+window.show_all()
+counts = []
+
+
+def change():
+    counts.append(window.changes)
+    settings.set_property("gtk-font-name", "Noto Sans 11")
+    return False
+
+
+def note():
+    counts.append(window.changes)
+    return False
+
+
+def report():
+    print(counts[1] - counts[0], window.changes - counts[1], flush=True)
+    Gtk.main_quit()
+    return False
+
+
+GLib.timeout_add(1500, change)
+GLib.timeout_add(3000, note)
+GLib.timeout_add(6000, report)
+Gtk.main()
+EOF
+for t in $themes; do
+	mkdir -m 700 "$panel/$t.run"
+	XDG_RUNTIME_DIR="$panel/$t.run" WLR_BACKENDS=headless WLR_RENDERER=pixman GTK_THEME=$t LANG=C.UTF-8 \
+		timeout 60 labwc -s "sh -c 'python3 $panel/panel.py > $panel/$t 2>$panel/$t.err; labwc --exit'" \
+		> "$panel/$t.log" 2>&1 &
+done
+wait
+for t in $themes; do
+	read -r changed after < "$panel/$t" || { echo "$t: no measure of the panel"; tail -n 5 "$panel/$t.err" "$panel/$t.log"; exit 1; }
+	[ "$changed" -gt 0 ] || { echo "$t: the change of font did not reach the panel's window: nothing measured"; exit 1; }
+	[ "$after" = 0 ] || { echo "$t: the panel does not come to rest after a change of font: its style changed $after times in 3 s"; exit 1; }
 done
 
 echo "title bars"

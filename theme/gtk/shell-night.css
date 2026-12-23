@@ -4,7 +4,11 @@
    with roles, which lets a dark shell sit over light applications. */
 
 /* Panels */
-.xfce4-panel.background { background-color: #192C2D; color: #F5EFE3; border: none; }
+/* No transition: adw-gtk3 gives the panel's window one of 250 ms, and xfce4-panel takes its own CSS off
+   the window and puts it back whenever the window's style changes. Each frame of a transition is such a
+   change and starts the next, so after any change of font or theme the panel would redraw itself for
+   ever, a tenth of a processor core. */
+.xfce4-panel.background { background-color: #192C2D; color: #F5EFE3; border: none; transition: none; }
 .xfce4-panel.background label,
 .xfce4-panel.background image { color: #F5EFE3; }
 .xfce4-panel.background button { margin: 3px 1px; padding: 0 8px; border: none; border-radius: 6px; box-shadow: none; color: #F5EFE3; }
