@@ -48,6 +48,8 @@
 #   - a panel comes to rest after a change of font: a window that handles its style as xfce4-panel's does
 #     (its own CSS taken off and put back on every change of style) gets no more changes once the new
 #     font is in, where a transition of the theme's would start the next one for ever (GTK 3);
+#   - the colours our own applications ask the theme for by name (hover, line, muted) are there in GTK 3
+#     and GTK 4;
 #   - the default button of a title bar (the file chooser's Open) is drawn in the theme's title-btn
 #     with its label in title-btn-fg, a step darker under the pointer and two pressed, not in the
 #     accent, which is the bar's own colour by day (GTK 3; measured in an unfocused window);
@@ -160,6 +162,16 @@ for e in errors:
     print(f"GTK {sys.argv[1]}: {sys.argv[2]}: {e}")
 sys.exit(1 if errors else 0)
 EOF
+	done
+done
+
+echo "named colours"
+for t in $themes; do
+	for v in 3.0 4.0; do
+		for c in hover line muted; do
+			grep -Eqx "@define-color chamarel_$c #[0-9A-Fa-f]{6};" "/usr/share/themes/$t/gtk-$v/apps.css" ||
+				{ echo "$t: GTK $v has no colour named chamarel_$c"; exit 1; }
+		done
 	done
 done
 

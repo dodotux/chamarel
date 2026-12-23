@@ -64,6 +64,11 @@
 @define-color chamarel_min_sym_press #422700;
 @define-color chamarel_max_sym_press #003632;
 @define-color chamarel_close_sym_press #530400;
+/* For applications of our own that paint their own widgets: what lies under the pointer, a separator, and
+   secondary text, which reads on every surface of a window but not on the selection (sel-fg there). */
+@define-color chamarel_hover #304445;
+@define-color chamarel_line #324647;
+@define-color chamarel_muted #A4AFAF;
 
 /* Title bars drawn by the applications themselves follow the labwc ones: the inactive one is
    quiet, so its text takes the quiet colour instead of the active title's. */
