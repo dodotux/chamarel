@@ -29,8 +29,46 @@ apps/scalable/xfsm-logout.svg ../../actions/16/system-log-out.svg
 apps/scalable/xfsm-reboot.svg ../../actions/16/system-restart.svg
 apps/scalable/xfsm-shutdown.svg ../../actions/16/system-shutdown.svg
 apps/scalable/xfsm-suspend.svg ../../actions/16/system-suspend.svg
-# The network: Tela's sage network folder in place of Kora's blue one, under both of Kora's names.
+# The one-colour drives and Home. Kora's panel directories hold drives of their own, some of them links to
+# drive-harddisk.svg, which is our coloured small drive there: GTK painted it with the text colour, a blot.
+# All of them lead to ours, a drive, a stick or a disc; Home is the bungalow of the home button. The USB
+# drive keeps Kora's USB sign: a USB sound card and USB itself lead through it.
+panel/16/drive-harddisk-system-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/16/drive-harddisk-solidstate-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/16/drive-harddisk-ieee1394-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/16/drive-multidisk-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/16/drive-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/16/drive-removable-media-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/16/drive-removable-media-usb-pendrive-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/16/media-removable-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/16/media-flash-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/16/drive-optical-symbolic.svg ../../places/symbolic/drive-optical-symbolic.svg
+panel/22/drive-harddisk-system-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/22/drive-harddisk-solidstate-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/22/drive-harddisk-ieee1394-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/22/drive-multidisk-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/22/drive-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/22/drive-removable-media-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/22/drive-removable-media-usb-pendrive-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/22/media-removable-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/22/media-flash-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/22/drive-optical-symbolic.svg ../../places/symbolic/drive-optical-symbolic.svg
+panel/24/drive-harddisk-system-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/24/drive-harddisk-solidstate-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/24/drive-harddisk-ieee1394-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/24/drive-multidisk-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/24/drive-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+panel/24/drive-removable-media-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/24/drive-removable-media-usb-pendrive-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/24/media-removable-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/24/media-flash-symbolic.svg ../../places/symbolic/drive-removable-media-symbolic.svg
+panel/24/drive-optical-symbolic.svg ../../places/symbolic/drive-optical-symbolic.svg
+devices/scalable/drive-harddisk-root-symbolic.svg ../../places/symbolic/drive-harddisk-symbolic.svg
+mimetypes/symbolic/media-optical-symbolic.svg ../../places/symbolic/drive-optical-symbolic.svg
+places/symbolic/user-home-symbolic.svg ../../actions/symbolic/go-home-symbolic.svg
+# The network: Tela's sage network folder in place of Kora's blue ones, under Kora's names.
 places/scalable/network-workgroup.svg default-network.svg
+places/scalable/folder-network.svg default-network.svg
 apps/scalable/network-workgroup.svg ../../places/scalable/default-network.svg
 # The trash is ours (places/scalable); Kora's copies in status/ (sized in percent, which GTK draws
 # small and off centre) lead to it.

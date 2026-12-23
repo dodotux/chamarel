@@ -1,0 +1,13 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 The Dodotux authors -->
+<svg width="16" height="16" version="1.1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+ <!-- A drive, symbolic: the shape of our small drive (devices/16), an outline over a soft fill, as the
+      symbols of Kora beside it are drawn. Fills only: GTK paints every shape of a symbolic icon with the text
+      colour and keeps its opacity. -->
+ <g fill="black">
+  <path fill-rule="evenodd" fill-opacity=".2" d="M3.3 3.6h9.4a1.7 1.7 0 0 1 1.7 1.7v5.4a1.7 1.7 0 0 1 -1.7 1.7h-9.4a1.7 1.7 0 0 1 -1.7 -1.7v-5.4a1.7 1.7 0 0 1 1.7 -1.7z"/>
+  <path fill-rule="evenodd" d="M3.2 3h9.6a2.2 2.2 0 0 1 2.2 2.2v5.6a2.2 2.2 0 0 1 -2.2 2.2h-9.6a2.2 2.2 0 0 1 -2.2 -2.2v-5.6a2.2 2.2 0 0 1 2.2 -2.2z M3.3 4.2h9.4a1.1 1.1 0 0 1 1.1 1.1v5.4a1.1 1.1 0 0 1 -1.1 1.1h-9.4a1.1 1.1 0 0 1 -1.1 -1.1v-5.4a1.1 1.1 0 0 1 1.1 -1.1z"/>
+  <path d="M2 8h12v1.2H2z"/>
+  <rect x="4" y="10" width="4.5" height="1" rx=".5"/>
+  <circle cx="11.7" cy="10.5" r=".95"/>
+ </g>
+</svg>
