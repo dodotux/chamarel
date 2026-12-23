@@ -11,11 +11,13 @@
 #     desktop, the sage file manager under Thunar's names, the small drives from 16 to 24 pixels and
 #     Kora's above, our trash, our session buttons under Whisker's names; at scale 2 from the
 #     Scale=2 directories;
+#   - neither GTK 3 nor GTK 4 takes a one-colour icon at 16 or 24 pixels for a plain name that has a
+#     coloured one;
 #   - no Tela folder is left blue, and the folders share their colour with our home;
 #   - every folder of Tela's, its hard-coloured ones too, and our home and desktop draw their sheet and
 #     symbol in the paper of /pkg/colours and keep no other light colour (white in any spelling);
 #   - our symbolic icons have no strokes (GTK fills them).
-apt-get install -y -qq --no-install-recommends python3-gi gir1.2-gtk-3.0 gtk-update-icon-cache >/dev/null
+apt-get install -y -qq --no-install-recommends python3-gi gir1.2-gtk-3.0 gir1.2-gtk-4.0 gtk-update-icon-cache >/dev/null
 
 t=/usr/share/icons/Chamarel
 idx=$t/index.theme
@@ -105,6 +107,51 @@ for f in ("devices/scalable/computer.svg", "actions/16/go-home.svg", "actions/sy
         print(f"{f} is not ours"); bad = 1
 sys.exit(bad)
 EOF
+
+echo "one-colour icons"
+cat > /tmp/plain.py <<'EOF'
+# Every plain name in a scalable directory, looked up as applications do, at 16 and 24 pixels and at scale
+# 1 and 2: none may be taken from a symbolic directory, unless what lies there is a link out of it.
+import glob, os, sys
+import gi
+version, root = sys.argv[1], sys.argv[2]
+gi.require_version("Gtk", version)
+from gi.repository import Gtk
+
+if version == "4.0":
+    theme = Gtk.IconTheme()
+    theme.set_theme_name("Chamarel")
+
+    def look(name, size, scale):
+        f = theme.lookup_icon(name, None, size, scale, Gtk.TextDirection.LTR, 0).get_file()
+        return f.get_path() if f else None
+else:
+    theme = Gtk.IconTheme.new()
+    theme.set_custom_theme("Chamarel")
+
+    def look(name, size, scale):
+        info = theme.lookup_icon_for_scale(name, size, scale, 0)
+        return info.get_filename() if info else None
+names = sorted({os.path.basename(f)[:-4] for f in glob.glob(f"{root}/*/scalable/*.svg")
+                if not f.endswith(("symbolic.svg", "symbolic-rtl.svg"))})
+if len(names) < 1000 or "folder" not in names:
+    sys.exit(f"GTK {version}: too few plain names to check: {len(names)}")
+bad = {}
+for name in names:
+    for size in (16, 24):
+        for scale in (1, 2):
+            f = look(name, size, scale)
+            if f is None:
+                sys.exit(f"GTK {version}: {name} at {size} is not found")
+            if "/symbolic" in f and "/symbolic" in os.path.realpath(f):
+                bad.setdefault(name, []).append(f"{size}@{scale}")
+for name, at in bad.items():
+    print(f"GTK {version}: {name} is a one-colour icon at {' '.join(at)}")
+sys.exit(1 if bad else 0)
+EOF
+bad=
+for v in 3.0 4.0; do python3 -I /tmp/plain.py "$v" "$t" 2>/tmp/plain.err || { cat /tmp/plain.err; bad=1; }; done
+[ -z "$bad" ] || exit 1
 
 echo "colour"
 p=$t/places/scalable

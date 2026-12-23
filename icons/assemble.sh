@@ -163,6 +163,21 @@ for d in "$out"/*/*; do
 	done < "$taken"
 done
 
+# Kora's symbolic directories also hold one-colour icons under plain names (places/symbolic/folder.svg, a
+# link to folder-symbolic.svg). At 16 pixels both GTK 3 and GTK 4 take those over the coloured icon of the
+# same name, as places/symbolic is nominally 16 pixels and places/scalable 22: every folder came out pale.
+# So a plain name that has a coloured icon goes from the symbolic directories; who wants the one-colour
+# icon asks for <name>-symbolic. A plain name with no coloured icon stays.
+for f in "$out"/*/symbolic/*.svg; do
+	n=${f##*/}
+	case $n in *symbolic.svg | *symbolic-rtl.svg) continue ;; esac
+	for c in "$out"/*/scalable/"$n"; do
+		[ -e "$c" ] || continue
+		rm -f "$f"
+		break
+	done
+done
+
 # Our directory list, and the Scale=2 twin of every directory as a link to it.
 cp "$src/index.theme" "$out/index.theme"
 sed -n 's/^Directories=//p' "$out/index.theme" | tr ',' '\n' > "$list"
