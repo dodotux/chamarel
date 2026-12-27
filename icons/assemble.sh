@@ -93,7 +93,8 @@ places=$out/places/scalable
 taken=$(mktemp "${TMPDIR:-/tmp}/chamarel-taken.XXXXXX")
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/chamarel-links.XXXXXX")
 list=$(mktemp "${TMPDIR:-/tmp}/chamarel-list.XXXXXX")
-trap 'rm -rf "$taken" "$scratch" "$list"; cleanup' EXIT
+pale=$(mktemp "${TMPDIR:-/tmp}/chamarel-pale.XXXXXX")
+trap 'rm -rf "$taken" "$scratch" "$list" "$pale"; cleanup' EXIT
 for f in "$tela"/src/scalable/places/default-*.svg "$tela"/src/scalable/places/folder-*.svg; do
 	n=${f##*/}
 	case $n in
@@ -177,6 +178,20 @@ for f in "$out"/*/symbolic/*.svg; do
 		break
 	done
 done
+
+# Kora paints its action icons pale (#dfdfdf), for dark surfaces. The GTK theme asks for the one-colour
+# icon of an action, <name>-symbolic, which GTK draws in the text's colour; most of Kora's have none, and
+# stayed pale on the day's surfaces. An icon of that one colour is its own one-colour icon: a link under
+# that name. Not one GTK would draw otherwise than it is: with another colour, a gradient, or lines
+# without a fill, which GTK fills.
+find "$out" -name '*-symbolic.svg' | sed -e 's#.*/##' -e 's/-symbolic\.svg$//' | sort -u > "$taken"
+(cd "$out/actions/16" && grep -lE '#dfdfdf' -- *.svg) > "$pale" || die "no pale icon in actions/16"
+(cd "$out/actions/16" && xargs grep -LE 'class="ColorScheme-([^T]|T[^e])|fill(: ?|=")(none|url|#([^d]|d[^f]))|stroke(: ?|=")[^n]|<image') \
+	< "$pale" | sed 's/\.svg$//' | grep -v 'symbolic' | sort | comm -23 - "$taken" > "$list"
+[ -s "$list" ] || die "no icon of actions/16 lacks a one-colour one"
+while IFS= read -r n; do
+	ln -s "../16/$n.svg" "$out/actions/symbolic/$n-symbolic.svg"
+done < "$list"
 
 # Our directory list, and the Scale=2 twin of every directory as a link to it.
 cp "$src/index.theme" "$out/index.theme"

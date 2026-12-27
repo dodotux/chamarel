@@ -13,6 +13,8 @@
 #     Scale=2 directories;
 #   - neither GTK 3 nor GTK 4 takes a one-colour icon at 16 or 24 pixels for a plain name that has a
 #     coloured one, and both take our one-colour drives, stick and disc at every size, no coloured one;
+#   - an action Kora paints pale is there as a one-colour icon too, under Virtual Machine Manager's own names
+#     among others (GTK 3 and GTK 4), and GTK draws every such link in the shape of the icon it leads to;
 #   - no Tela folder is left blue, and the folders share their colour with our home;
 #   - every folder of Tela's, its hard-coloured ones too, and our home and desktop draw their sheet and
 #     symbol in the paper of /pkg/colours and keep no other light colour (white in any spelling);
@@ -162,11 +164,51 @@ for ours, names in (("harddisk", "harddisk harddisk-root harddisk-system harddis
                 f = os.path.realpath(look(name, size, scale) or "/")
                 if f != os.path.realpath(f"{root}/places/symbolic/drive-{ours}-symbolic.svg"):
                     print(f"GTK {version}: {name} at {size}@{scale} is {f}, not our one-colour icon"); bad[name] = 1
+# Actions Kora has no one-colour icon of: their pale one, under the one-colour name; not one of two colours.
+for name in ("vm_new", "icon_console", "gtk-save"):
+    for size in (16, 24):
+        f = os.path.realpath(look(f"{name}-symbolic", size, 1) or "/")
+        if f != os.path.realpath(f"{root}/actions/16/{name}.svg"):
+            print(f"GTK {version}: {name}-symbolic at {size} is {f}, not the icon of {name}"); bad[name] = 1
+if os.path.lexists(f"{root}/actions/symbolic/layer-delete-symbolic.svg"):
+    print("layer-delete, an icon of two colours, has a one-colour link"); bad["layer-delete"] = 1
 sys.exit(1 if bad else 0)
 EOF
 bad=
 for v in 3.0 4.0; do python3 -I /tmp/plain.py "$v" "$t" 2>/tmp/plain.err || { cat /tmp/plain.err; bad=1; }; done
 [ -z "$bad" ] || exit 1
+cat > /tmp/twins.py <<'EOF'
+# Every one-colour icon that is a link to an action's pale one: GTK 3 draws it in the same shape.
+import glob, os, sys
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GdkPixbuf, Gio, Gtk
+
+root = sys.argv[1]
+theme = Gtk.IconTheme.new()
+theme.set_custom_theme("Chamarel")
+
+
+def shape(p):
+    data, stride = p.get_pixels(), p.get_rowstride()
+    return [data[y * stride + x * 4 + 3] for y in range(p.get_height()) for x in range(p.get_width())]
+
+
+links = [f for f in glob.glob(f"{root}/actions/symbolic/*-symbolic.svg") if os.path.islink(f) and os.readlink(f).startswith("../16/")]
+if len(links) < 1000:
+    sys.exit(f"too few links to check: {len(links)}")
+bad = []
+for f in links:
+    icon = Gio.FileIcon.new(Gio.File.new_for_path(f))
+    drawn, symbolic = theme.lookup_by_gicon(icon, 32, Gtk.IconLookupFlags.FORCE_SIZE).load_symbolic(Gdk.RGBA(0, 0, 0, 1), None, None, None)
+    want, got = shape(GdkPixbuf.Pixbuf.new_from_file_at_size(os.path.realpath(f), 32, 32)), shape(drawn)
+    if not symbolic or len(want) != len(got) or not sum(want) or sum(abs(a - b) for a, b in zip(want, got)) > 0.05 * sum(want):
+        bad.append(os.path.basename(f))
+if bad:
+    sys.exit(f"{len(bad)} one-colour icons drawn otherwise than the icon they lead to: {' '.join(sorted(bad)[:10])}")
+EOF
+python3 -I /tmp/twins.py "$t" 2>/tmp/twins.err || { cat /tmp/twins.err; exit 1; }
 
 echo "colour"
 p=$t/places/scalable
