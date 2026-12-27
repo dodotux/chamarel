@@ -17,6 +17,13 @@
 .xfce4-panel.background button:checked label { color: #F5EFE3; font-weight: bold; }
 #whiskermenu-button label { font-weight: bold; }
 
+/* The programs in the panel and in the Applications menu keep the colours of their icons: the
+   applications' layer draws those of buttons and menus in the text's colour. */
+.xfce4-panel.background button image,
+.xfce4-panel.background menuitem image,
+#whiskermenu-window button image,
+#whiskermenu-window menuitem image { -gtk-icon-style: requested; }
+
 /* Menus the panel and the Applications menu open (tray icons, Places, the panel's own, a right
    click on an application): GTK 3 styles a menu as a child of the widget it is attached to, so the
    panel's label colour reaches it; they take the shell's colours, like the Applications menu, and

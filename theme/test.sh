@@ -48,6 +48,9 @@
 #   - a panel comes to rest after a change of font: a window that handles its style as xfce4-panel's does
 #     (its own CSS taken off and put back on every change of style) gets no more changes once the new
 #     font is in, where a transition of the theme's would start the next one for ever (GTK 3);
+#   - an action's icon on a button, in a tool bar and in a menu is drawn in the text's colour, whatever is
+#     painted into its file, and a program's keeps its own in the panel, in the Applications menu and in a
+#     menu's submenu (GTK 3; GTK 4: on a button);
 #   - the colours our own applications ask the theme for by name (hover, line, muted) are there in GTK 3
 #     and GTK 4;
 #   - the default button of a title bar (the file chooser's Open) is drawn in the theme's title-btn
@@ -248,6 +251,219 @@ for t in $themes; do
 	read -r changed after < "$panel/$t" || { echo "$t: no measure of the panel"; tail -n 5 "$panel/$t.err" "$panel/$t.log"; exit 1; }
 	[ "$changed" -gt 0 ] || { echo "$t: the change of font did not reach the panel's window: nothing measured"; exit 1; }
 	[ "$after" = 0 ] || { echo "$t: the panel does not come to rest after a change of font: its style changed $after times in 3 s"; exit 1; }
+done
+
+echo "icons on buttons"
+icons=$(mktemp -d)
+mkdir -p "$icons/data/icons/Probe/16"
+# An icon theme of the test's own: a pale action and a coloured program, each with a one-colour twin, and a
+# pale action without one.
+cat > "$icons/data/icons/Probe/index.theme" <<'EOF'
+[Icon Theme]
+Name=Probe
+Comment=The icons of the test
+Directories=16
+
+[16]
+Size=16
+Type=Scalable
+MinSize=8
+MaxSize=64
+EOF
+square() { # NAME COLOUR: an icon filled with the colour
+	printf '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path fill="%s" d="M0 0h16v16H0z"/></svg>\n' \
+		"$2" > "$icons/data/icons/Probe/16/$1.svg"
+}
+square act '#dfdfdf'; square act-symbolic '#000000'
+square prog '#ff7900'; square prog-symbolic '#000000'
+square lone '#dfdfdf'
+cat > "$icons/icons.py" <<'EOF'
+# Print what is wrong with the icons on buttons and in menus of GTK (argument: 3.0 or 4.0), or "icons". An
+# action's icon is drawn in the text's colour, whatever is painted into its file; a program's keeps its own
+# in the panel, in the Applications menu and in a menu's submenu; one without a one-colour twin is drawn as
+# it is. Menus are never opened: their icons are laid out and drawn by hand.
+import sys
+import gi
+version = sys.argv[1]
+gi.require_version("Gtk", version)
+gi.require_version("Gdk", version)
+from gi.repository import Gdk, GLib, Gtk
+
+PROG, PALE = (255, 121, 0), (223, 223, 223)
+bad = []
+
+
+def hx(c):
+    return "%02X%02X%02X" % c if c else "none"
+
+
+def rgb(c):
+    return tuple(round(v * 255) for v in (c.red, c.green, c.blue))
+
+
+def judge(what, got, want):
+    if got is None or want is None or max(abs(a - b) for a, b in zip(got, want)) > 2:
+        bad.append(f"{what} is {hx(got)}, not {hx(want)}")
+
+
+def gtk3():
+    import cairo
+    size = Gtk.IconSize.BUTTON
+
+    def window(*classes, name=None):
+        w = Gtk.OffscreenWindow()
+        for c in classes:
+            w.get_style_context().add_class(c)
+        if name:
+            w.set_name(name)
+        box = Gtk.Box()
+        w.add(box)
+        return w, box
+
+    def image_in(widget):
+        if isinstance(widget, Gtk.Image):
+            return widget
+        found = []
+        if isinstance(widget, Gtk.Container):
+            widget.forall(lambda child: found.append(image_in(child)))
+        return next((f for f in found if f is not None), None)
+
+    def middle(image, lay_out=False):
+        if lay_out:
+            image.realize()
+            image.get_preferred_size()
+            place = Gdk.Rectangle()
+            place.width = place.height = 16
+            image.size_allocate(place)
+            image.map()
+        a = image.get_allocation()
+        surface = cairo.ImageSurface(cairo.FORMAT_RGB24, a.width, a.height)
+        image.draw(cairo.Context(surface))
+        surface.flush()
+        data, at = surface.get_data(), a.height // 2 * surface.get_stride() + 4 * (a.width // 2)
+        return tuple(data[at + i] for i in (2, 1, 0))
+
+    def text_of(image):
+        return rgb(image.get_style_context().get_color(image.get_state_flags()))
+
+    def menu_item(icon):
+        item, image = Gtk.MenuItem(), Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.MENU)
+        item.add(image)
+        return item, image
+
+    app, box = window()
+    toolbar, tool = Gtk.Toolbar(), Gtk.ToolButton(icon_name="act")
+    toolbar.set_size_request(80, -1)
+    toolbar.insert(tool, -1)
+    button, lone = (Gtk.Button.new_from_icon_name(n, size) for n in ("act", "lone"))
+    bar = Gtk.MenuBar()
+    top, top_image = menu_item("act")
+    bar.append(top)
+    for w in (toolbar, button, lone, bar):
+        box.add(w)
+    panel, panel_box = window("xfce4-panel")
+    whisker, whisker_box = window(name="whiskermenu-window")
+    kept = []
+    for where, b in (("the panel", panel_box), ("the Applications menu", whisker_box)):
+        prog = Gtk.Button.new_from_icon_name("prog", size)
+        b.add(prog)
+        kept.append((where, prog))
+    # Menus: the bar's own, a right click's with a submenu, and ones the panel and the Applications menu open
+    menus = []
+    for where, anchor, icon in (("a menu of the bar", top, "act"), ("a menu", None, "act"),
+                                ("a menu the panel opens", kept[0][1], "prog"),
+                                ("a menu the Applications menu opens", kept[1][1], "prog")):
+        menu = Gtk.Menu()
+        if anchor is top:
+            top.set_submenu(menu)
+        elif anchor is not None:
+            menu.attach_to_widget(anchor, None)
+        item, image = menu_item(icon)
+        menu.append(item)
+        sub = Gtk.Menu()
+        item.set_submenu(sub)
+        sub_item, sub_image = menu_item("prog")
+        sub.append(sub_item)
+        menu.show_all()
+        sub.show_all()
+        menus.append((menu, f"an icon in {where}", image, None if icon == "act" else PROG))
+        menus.append((sub, f"a program's icon in the submenu of {where}", sub_image, PROG))
+    for w in (app, panel, whisker):
+        w.show_all()
+
+    def report():
+        for what, w in (("an action in a tool bar", tool), ("an action on a button", button), ("an action in a menu bar", top)):
+            image = image_in(w)
+            judge(what, middle(image), text_of(image))
+        judge("an action without a one-colour twin", middle(image_in(lone)), PALE)
+        for where, prog in kept:
+            judge(f"a program's icon in {where}", middle(image_in(prog)), PROG)
+        for _, what, image, want in menus:
+            judge(what, middle(image, lay_out=True), want or text_of(image))
+    return report
+
+
+def gtk4():
+    gi.require_version("Graphene", "1.0")
+    from gi.repository import Graphene
+    window = Gtk.Window()
+    box = Gtk.Box()
+    act, lone = (Gtk.Button.new_from_icon_name(n) for n in ("act", "lone"))
+    for w in (act, lone):
+        box.append(w)
+    window.set_child(box)
+    window.present()
+
+    def middle(image):
+        paintable = Gtk.WidgetPaintable.new(image)
+        w, h = paintable.get_intrinsic_width(), paintable.get_intrinsic_height()
+        snapshot = Gtk.Snapshot()
+        paintable.snapshot(snapshot, w, h)
+        texture = image.get_native().get_renderer().render_texture(snapshot.to_node(), Graphene.Rect().init(0, 0, w, h))
+        down = Gdk.TextureDownloader.new(texture)
+        down.set_format(Gdk.MemoryFormat.R8G8B8A8)
+        data, stride = down.download_bytes()
+        at = h // 2 * stride + 4 * (w // 2)
+        return tuple(data.get_data()[at:at + 3])
+
+    def report():
+        image = act.get_child()
+        judge("an action on a button", middle(image), rgb(image.get_color()))
+        judge("an action without a one-colour twin", middle(lone.get_child()), PALE)
+    return report
+
+
+if version == "4.0":
+    Gtk.init()
+Gtk.Settings.get_default().set_property("gtk-icon-theme-name", "Probe")
+report = gtk3() if version == "3.0" else gtk4()
+loop = GLib.MainLoop()
+
+
+def done():
+    try:
+        report()
+        print("; ".join(bad) or "icons", flush=True)
+    finally:
+        loop.quit()
+    return False
+
+
+GLib.timeout_add(1500, done)
+loop.run()
+EOF
+for t in $themes; do
+	mkdir -m 700 "$icons/$t.run"
+	XDG_RUNTIME_DIR="$icons/$t.run" XDG_DATA_HOME="$icons/data" WLR_BACKENDS=headless WLR_RENDERER=pixman GTK_THEME=$t \
+		GSK_RENDERER=cairo LANG=C.UTF-8 timeout 60 labwc -s "sh -c 'for v in 3.0 4.0; do
+			python3 $icons/icons.py \$v > $icons/$t.\$v 2>$icons/$t.\$v.err; done; labwc --exit'" > "$icons/$t.log" 2>&1 &
+done
+wait
+for t in $themes; do
+	for v in 3.0 4.0; do
+		read -r seen < "$icons/$t.$v" || { echo "$t: no measure of GTK $v's icons"; tail -n 5 "$icons/$t.$v.err" "$icons/$t.log"; exit 1; }
+		[ "$seen" = icons ] || { echo "$t: GTK $v draws icons in the wrong colour: $seen"; exit 1; }
+	done
 done
 
 echo "title bars"

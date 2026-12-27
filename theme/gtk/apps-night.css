@@ -173,6 +173,12 @@ placessidebar, placessidebar list, placessidebar row:not(:selected),
 .sidebar, .sidebar list, .navigation-sidebar,
 .sidebar treeview.view, .sidebar viewport { background-color: #26393A; }
 menubar, toolbar, .toolbar, .primary-toolbar { background-color: #26393A; }
+/* An action's icon takes the colour of the text. The icon theme's own copies are painted pale, for dark
+   surfaces, and are lost on the day's; the one-colour ones (-symbolic) follow the theme, so they are taken
+   whatever name the application asks for. A menu's submenu is left as it is: programs are listed there
+   (Open With, the desktop's applications), and theirs keep their colours. */
+button image, menuitem image { -gtk-icon-style: symbolic; }
+menu menuitem menu menuitem image { -gtk-icon-style: requested; }
 /* The location bar: a light pill with a thin border, and a thin ring when typing in it, not
    adw-gtk3's heavy accent ring. */
 .path-bar-box entry, toolbar entry, .location-bar entry {
