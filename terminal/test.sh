@@ -61,7 +61,25 @@ if [ -n "$need" ]; then
 		apt-get purge -y -qq dodotux-archive-keyring && apt-get update -qq; } >"$tmp/apt.log" 2>&1 ||
 		{ tail -n 5 "$tmp/apt.log" >&2; cannot "could not install$need from the Dodotux archive"; }
 fi
-apt-get install -y -qq --no-install-recommends mc starship git zsh libxml2-utils python3 >"$tmp/apt.log" 2>&1 ||
+# starship from Debian, as users get it; while testing does not have it (it comes and goes there), the last
+# one that was in it, from Debian's own archive of old packages, checked against a pinned sha256.
+starship=starship
+if ! apt-get install -s -qq --no-install-recommends starship >/dev/null 2>&1; then
+	case $(dpkg --print-architecture) in
+	amd64) starship_sum=899943a3682b23b2e466efd3c8d560c2b2e4d70c287d27ff339871a8d8bf976a ;;
+	arm64) starship_sum=fe9fc566980582d85062fcab6d5aa5ad59d4048ac6db63a7eea33cbe7b84e69b ;;
+	*) cannot "Debian has no starship to install, and none is pinned for this architecture" ;;
+	esac
+	starship=$tmp/starship.deb
+	starship_url=https://snapshot.debian.org/archive/debian/20261117T203056Z/pool/main/s/starship/starship_1.27.0-3_$(dpkg --print-architecture).deb
+	echo "starship is not in Debian's testing: 1.27.0-3 from snapshot.debian.org"
+	apt-get install -y -qq --no-install-recommends ca-certificates curl >"$tmp/apt.log" 2>&1 ||
+		{ tail -n 5 "$tmp/apt.log" >&2; cannot "could not install curl"; }
+	curl -fsSL --proto =https --retry 3 --connect-timeout 60 --speed-limit 1024 --speed-time 60 -o "$starship" "$starship_url" ||
+		cannot "could not fetch $starship_url"
+	echo "$starship_sum  $starship" | sha256sum -c --quiet || cannot "the starship package is not the one pinned"
+fi
+apt-get install -y -qq --no-install-recommends mc "$starship" git zsh libxml2-utils python3 >"$tmp/apt.log" 2>&1 ||
 	{ tail -n 5 "$tmp/apt.log" >&2; cannot "could not install the programs the checks run"; }
 
 echo "files"
